@@ -10,11 +10,22 @@ func _init() -> void:
 	base_interval = 0.25
 
 
+func _reach() -> float:
+	return (130.0 if tier < 3 else 150.0) * range_mult()
+
+
+## 目标在剑够不到的距离时就别挥了，避免空挥。
+func _ready_to_fire() -> bool:
+	if not is_instance_valid(player) or not is_instance_valid(target):
+		return false
+	return player.global_position.distance_to(target.global_position) <= _reach() + 18.0
+
+
 ## 横扫前方一整片扇形：范围内的怪都吃伤害，视觉是一把放大的长剑扫过。
 func _attack() -> void:
 	var origin: Vector2 = player.global_position
 	var half: float = 55.0 if tier < 3 else 65.0
-	var reach: float = (130.0 if tier < 3 else 150.0) * range_mult()
+	var reach: float = _reach()
 	var aim: Vector2 = _aim()
 	# 以攻击范围内怪物的平均方向作为横扫中心，人群偏在一侧时也能尽量扫全
 	var sum := Vector2.ZERO
@@ -56,7 +67,8 @@ func _attack() -> void:
 	fx.duration = 0.28
 	fx.rotation = aim.angle()
 	_world().add_child(fx)
-	fx.global_position = origin
+	# 剑柄落在人物外侧一点，而不是插在人物中心
+	fx.global_position = origin + aim * 20.0
 
 
 func _draw_icon(s: float) -> void:
