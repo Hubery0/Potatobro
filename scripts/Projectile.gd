@@ -9,7 +9,7 @@ const PROJ_ART: Dictionary = {
 	"tire": {"tex": "res://assets/game/sprites/Weapons/Melee/Weapon_chainsaw.png", "scale": 0.45},
 	"shard": {"tex": "res://assets/game/sprites/Projectiles/Projectile_5.png", "scale": 0.32},
 	"boomerang": {"tex": "res://assets/game/sprites/Weapons/Range/WeaponBoomerang.png", "scale": 0.2},
-	"ice": {"tex": "res://assets/game/sprites/Projectiles/Projectile_ice.png", "scale": 0.55},
+	"ice": {"tex": "res://assets/game/sprites/Projectiles/Projectile_ice.png", "scale": 0.32},
 }
 
 @export var damage: int = 6

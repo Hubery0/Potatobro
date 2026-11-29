@@ -26,7 +26,7 @@ func _attack() -> void:
 		var hit := roll_hit()
 		_spawn_shot(_muzzle(), aim.rotated(spread), ARROW_SPEED, int(hit.damage), "ice", {
 			"pierce": 1 if tier < 3 else 2,
-			"radius": 12.0,
+			"radius": 10.0,
 			"lifetime": 1.6,
 			"slow_percent": 0.28 if tier < 3 else 0.36,
 			"slow_duration": 0.9 if tier < 3 else 1.1,
