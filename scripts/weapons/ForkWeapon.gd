@@ -10,12 +10,26 @@ func _init() -> void:
 	base_interval = 0.25
 
 
-## 横扫前方一整片扇形：范围内的怪都吃伤害，视觉是一道从一侧扫到另一侧的刃。
+## 横扫前方一整片扇形：范围内的怪都吃伤害，视觉是一把放大的长剑扫过。
 func _attack() -> void:
 	var origin: Vector2 = player.global_position
-	var aim: Vector2 = _aim()
 	var half: float = 55.0 if tier < 3 else 65.0
 	var reach: float = (130.0 if tier < 3 else 150.0) * range_mult()
+	var aim: Vector2 = _aim()
+	# 以攻击范围内怪物的平均方向作为横扫中心，人群偏在一侧时也能尽量扫全
+	var sum := Vector2.ZERO
+	var count: int = 0
+	for node in get_tree().get_nodes_in_group("enemies"):
+		if not is_instance_valid(node) or not (node is Node2D):
+			continue
+		var to: Vector2 = node.global_position - origin
+		if to.length() > reach + 18.0 or to.length() < 0.01:
+			continue
+		sum += to.normalized()
+		count += 1
+	if count >= 2 and sum.length() > 0.05:
+		aim = sum.normalized()
+
 	var hits: int = 1
 	if tier >= 3:
 		hits = 2
@@ -38,8 +52,8 @@ func _attack() -> void:
 	var fx: Node2D = SLASH.instantiate()
 	fx.radius = reach
 	fx.spread_deg = half * 2.0
-	fx.color = Color(1.0, 0.88, 0.6, 0.95)
-	fx.duration = 0.26
+	fx.color = Color(1.0, 1.0, 1.0, 1.0)
+	fx.duration = 0.28
 	fx.rotation = aim.angle()
 	_world().add_child(fx)
 	fx.global_position = origin
