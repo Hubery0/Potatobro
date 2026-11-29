@@ -12,9 +12,10 @@ const WEAPON_SCRIPTS: Dictionary = {
 	"tire": preload("res://scripts/weapons/TireWeapon.gd"),
 	"shell": preload("res://scripts/weapons/ShellWeapon.gd"),
 	"boomerang": preload("res://scripts/weapons/BoomerangWeapon.gd"),
+	"frostbow": preload("res://scripts/weapons/FrostCrossbowWeapon.gd"),
 }
 
-const TRASH_ORDER := ["can", "bottle", "bone", "fork", "net", "battery", "tire", "shell", "boomerang"]
+const TRASH_ORDER := ["can", "bottle", "bone", "fork", "net", "battery", "tire", "shell", "boomerang", "frostbow"]
 
 var TRASH_INFO: Dictionary = {
 	"can": {"name": "手枪", "color": Color(0.42, 0.68, 0.95)},
@@ -26,6 +27,7 @@ var TRASH_INFO: Dictionary = {
 	"tire": {"name": "电锯", "color": Color(0.85, 0.4, 0.35)},
 	"shell": {"name": "钉锤", "color": Color(0.8, 0.5, 0.9)},
 	"boomerang": {"name": "回旋镖", "color": Color(0.78, 0.8, 0.84)},
+	"frostbow": {"name": "冰霜弩", "color": Color(0.55, 0.8, 1.0)},
 }
 
 var WEAPON_ART: Dictionary = {
@@ -64,6 +66,10 @@ var WEAPON_ART: Dictionary = {
 	"boomerang": {
 		"held": "res://assets/game/sprites/Weapons/Range/WeaponBoomerang.png",
 		"icon": "res://assets/game/sprites/Weapons/Icons/weapon_boomerang_icon.png",
+	},
+	"frostbow": {
+		"held": "res://assets/game/sprites/Weapons/Range/Weapon_crossbow.png",
+		"icon": "res://assets/game/sprites/Weapons/Icons/weapon_crossbow_icon.png",
 	},
 }
 

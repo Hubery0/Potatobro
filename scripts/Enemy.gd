@@ -41,6 +41,10 @@ const ENEMY_ORB := preload("res://scenes/EnemyOrb.tscn")
 var _cooldown_left: float = 0.0
 var _slow_left: float = 0.0
 var _slow_factor: float = 1.0
+const FREEZE_STACKS: int = 5
+var _frost_stacks: int = 0
+var _frost_decay: float = 0.0
+var _freeze_left: float = 0.0
 var _knockback: Vector2 = Vector2.ZERO
 var _flash: float = 0.0
 var _time: float = 0.0
@@ -81,6 +85,12 @@ func _physics_process(delta: float) -> void:
 		_slow_left -= delta
 		if _slow_left <= 0.0:
 			_slow_factor = 1.0
+	if _frost_decay > 0.0:
+		_frost_decay -= delta
+		if _frost_decay <= 0.0:
+			_frost_stacks = 0
+	if _freeze_left > 0.0:
+		_freeze_left = maxf(_freeze_left - delta, 0.0)
 	_knockback = _knockback.move_toward(Vector2.ZERO, 640.0 * delta)
 
 	var player := get_tree().get_first_node_in_group("player") as Node2D
@@ -94,7 +104,9 @@ func _physics_process(delta: float) -> void:
 		_face_dx = to_player.x
 
 	_update_shot(delta, player, dist)
-	if _shot_charge > 0.0:
+	if _freeze_left > 0.0:
+		dir = Vector2.ZERO
+	elif _shot_charge > 0.0:
 		dir = Vector2.ZERO
 	elif shot_enabled and is_instance_valid(player):
 		dir = _ranged_move(dir, dist)
@@ -190,6 +202,8 @@ func _animate(delta: float) -> void:
 		# 蓄力时泛红，蓄满瞬间几乎白光
 		var charge_k: float = 1.0 - _shot_charge / maxf(shot_windup, 0.01)
 		_sprite.modulate = Color(1.0, 0.5 + 0.42 * charge_k, 0.45)
+	elif _freeze_left > 0.0:
+		_sprite.modulate = Color(0.62, 0.82, 1.2)
 	elif _slow_left > 0.0:
 		_sprite.modulate = Color(0.75, 0.88, 1.0)
 	else:
@@ -210,6 +224,9 @@ func _touch_player() -> void:
 func take_damage(amount: int, crit: bool = false) -> void:
 	if hp <= 0:
 		return
+	# 冻结目标受到额外伤害，方便近战/回旋镖补刀
+	if _freeze_left > 0.0:
+		amount = int(round(float(amount) * 1.3))
 	hp -= amount
 	_flash = 0.08
 	var scene := get_tree().current_scene
@@ -232,6 +249,21 @@ func apply_slow(percent: float, duration: float) -> void:
 	_slow_left = maxf(_slow_left, duration)
 
 
+## 冰霜：命中叠层，叠满 5 层后冻结；冻结期间不能移动/攻击，并受到 30% 额外伤害。
+func apply_frost(stacks: int, freeze_time: float = 1.2) -> void:
+	if hp <= 0 or stacks <= 0:
+		return
+	if _freeze_left > 0.0:
+		return
+	_frost_stacks += stacks
+	_frost_decay = 2.6
+	if _frost_stacks >= FREEZE_STACKS:
+		_frost_stacks = 0
+		_freeze_left = maxf(freeze_time, 0.4)
+		_shot_charge = 0.0
+		_flash = 0.05
+
+
 func apply_knockback(impulse: Vector2) -> void:
 	_knockback += impulse
 
@@ -239,6 +271,10 @@ func apply_knockback(impulse: Vector2) -> void:
 func _draw() -> void:
 	if _sprite == null:
 		return
+	if _freeze_left > 0.0:
+		var r: float = 26.0 * (_base_scale.x / 0.45)
+		draw_arc(Vector2.ZERO, r, 0.0, TAU, 24, Color(0.6, 0.9, 1.0, 0.75), 3.0, true)
+		draw_circle(Vector2.ZERO, r * 0.8, Color(0.5, 0.8, 1.0, 0.08))
 	if _shot_charge > 0.0:
 		# 开火预警：收缩的红环 + 核心聚光
 		var charge_k: float = 1.0 - _shot_charge / maxf(shot_windup, 0.01)

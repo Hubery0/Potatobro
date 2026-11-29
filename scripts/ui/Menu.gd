@@ -18,7 +18,7 @@ const WeaponManagerScript := preload("res://scripts/WeaponManager.gd")
 const WeaponScript := preload("res://scripts/weapons/Weapon.gd")
 
 ## 开局武器列表（顺序即界面顺序）与说明。
-const WEAPON_ORDER: Array = ["can", "bottle", "bone", "fork", "net", "battery", "tire", "shell", "boomerang"]
+const WEAPON_ORDER: Array = ["can", "bottle", "bone", "fork", "net", "battery", "tire", "shell", "boomerang", "frostbow"]
 const WEAPON_MELEE: Array = ["bone", "fork", "net", "tire", "shell"]
 ## 钉锤走的是每 0.6 秒一圈的判定，base_interval 是占位值，界面上单独显示。
 const WEAPON_INTERVAL_OVERRIDE: Dictionary = {"shell": 0.6}
@@ -32,6 +32,7 @@ const WEAPON_DESC: Dictionary = {
 	"tire": "弹射电锯，撞墙反弹",
 	"shell": "环绕钉锤，贴身碾压",
 	"boomerang": "去程/回程都带伤害，空中高速旋转",
+	"frostbow": "命中减速，叠满冻结，冻结目标受额外伤害",
 }
 
 const TITLE_MAIN := "马铃薯"
@@ -525,6 +526,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				_set_difficulty(index)
 			elif mode == "weapon" and index < WEAPON_ORDER.size():
 				_set_weapon(index)
+		KEY_0:
+			if mode == "weapon":
+				_set_weapon(9)
 		KEY_F11:
 			Profile.toggle_fullscreen()
 			Profile.save_profile()
@@ -1020,7 +1024,7 @@ func _draw_footer() -> void:
 	if mode == "character":
 		hint = "← → 选角色 · 1–5 选难度 · Enter 下一步"
 	elif mode == "weapon":
-		hint = "← → 选武器 · 1–9 直选 · Enter 开始 · Esc 返回"
+		hint = "← → 选武器 · 1–9 / 0 直选 · Enter 开始 · Esc 返回"
 	elif mode != "main":
 		hint = "Esc 返回"
 	_text(Vector2(48.0, 694.0), hint, 13, Color(1, 1, 1, 0.34))

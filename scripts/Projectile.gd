@@ -9,6 +9,7 @@ const PROJ_ART: Dictionary = {
 	"tire": {"tex": "res://assets/game/sprites/Weapons/Melee/Weapon_chainsaw.png", "scale": 0.45},
 	"shard": {"tex": "res://assets/game/sprites/Projectiles/Projectile_5.png", "scale": 0.32},
 	"boomerang": {"tex": "res://assets/game/sprites/Weapons/Range/WeaponBoomerang.png", "scale": 0.2},
+	"ice": {"tex": "res://assets/game/sprites/Projectiles/Projectile_ice.png", "scale": 0.55},
 }
 
 @export var damage: int = 6
@@ -28,6 +29,10 @@ const PROJ_ART: Dictionary = {
 @export var crit: bool = false
 @export var art_scale: float = 0.0
 @export var return_speed: float = 0.0
+@export var slow_percent: float = 0.0
+@export var slow_duration: float = 0.0
+@export var frost: int = 0
+@export var freeze_duration: float = 1.2
 
 var _age: float = 0.0
 var _returning: bool = false
@@ -133,6 +138,10 @@ func _on_hit_node(node: Node) -> void:
 			_finish()
 			return
 		node.take_damage(damage, crit)
+		if slow_percent > 0.0 and node.has_method("apply_slow"):
+			node.apply_slow(slow_percent, slow_duration)
+		if frost > 0 and node.has_method("apply_frost"):
+			node.apply_frost(frost, freeze_duration)
 		if knockback > 0.0 and node.has_method("apply_knockback"):
 			node.apply_knockback(direction * knockback)
 		if pierce > 0:

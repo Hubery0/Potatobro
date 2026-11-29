@@ -33,7 +33,7 @@ func _ready() -> void:
 	await _shot("menu_character.png")
 
 	menu.set("mode", "weapon")
-	menu.set("_weapon_index", 8)
+	menu.set("_weapon_index", 9)
 	await get_tree().create_timer(0.4, true).timeout
 	await _shot("menu_weapon.png")
 

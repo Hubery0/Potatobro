@@ -63,11 +63,11 @@
 
 ## 武器选择
 
-选完角色和难度后进入武器选择页：9 件武器（手枪/霰弹枪/战斧/长剑/法杖/激光枪/电锯/钉锤/回旋镖）
+选完角色和难度后进入武器选择页：10 件武器（手枪/霰弹枪/战斧/长剑/法杖/激光枪/电锯/钉锤/回旋镖/冰霜弩）
 任选一件作为**开局武器**，卡片上会显示类型、基础伤害、攻击间隔和特性；Tier 由角色决定
 （节俭者 T1，其余角色 T2）。
 
-`← →` 或 `1–9` 选武器，`Enter` / 「开始游戏」进入游戏，`Esc` 回角色页；选择同样存进存档，
+`← →` 或 `1–9 / 0` 选武器，`Enter` / 「开始游戏」进入游戏，`Esc` 回角色页；选择同样存进存档，
 下次打开会默认选中上次的武器。
 
 近战武器（战斧/长剑/法杖/电锯/钉锤）的攻击距离都调大了：长剑改成**巨剑横扫**——把武器贴图放大后
@@ -95,6 +95,16 @@
 配合移速流边跑边打，回旋镖会一路扫过路上的怪。每次投掷会有 ±9° 的小散布，多把不会完全叠在一起。
 
 ![回旋镖](docs/boomerang.png)
+
+### 冰霜弩
+
+把你给的卧弩 + 冰箭素材拆成了两张透明图：弩作为武器/图标，箭作为投射物。
+命中减速 28%（T3 起 36%），并叠加冰霜；叠满 5 层后冻结 1.2 秒，冻结期间目标不能移动/攻击，
+并且受到 **30% 额外伤害**——先冻住，再让长剑横扫或回旋镖回程收尾，正好配合近战流。
+
+T3 起一次两箭、T4 三箭，箭矢可以穿透 2 个目标；升级同时提升伤害、减速和冰霜层数。
+
+![冰霜弩](docs/frostbow.png)
 
 ![武器选择](docs/menu_weapon.png)
 
@@ -296,10 +306,22 @@ godot --headless --path . res://tests/ProfileCheck.tscn
 godot --headless --path . res://tests/FeelCheck.tscn
 ```
 
+冰霜弩冒烟（减速、冻结、冻结易伤）：
+
+```bash
+godot --headless --path . res://tests/FrostCheck.tscn
+```
+
 暂停菜单截图（输出 `docs/pause.png`）：
 
 ```bash
 godot --path . res://tests/PauseShot.tscn
+```
+
+冰霜弩战斗截图（输出 `docs/frostbow.png`）：
+
+```bash
+godot --path . res://tests/FrostShot.tscn
 ```
 
 渲染截图（战斗、商店、升级、Boss 四张，输出到 `docs/`）：
@@ -363,7 +385,7 @@ scripts/ui/Menu.gd        主菜单绘制与交互、角色/难度/武器选择�
 scripts/Main.gd           波次、商店、升级、Boss、掉落、音频、怪物素材登记、顿帧/震屏/下一波预览
 scripts/Player.gd         移动、属性、血量、无敌帧
 scripts/WeaponManager.gd  6 格武器、索敌、同名合成、武器美术映射
-scripts/weapons/          9 件武器（Tier 1–4）
+scripts/weapons/          10 件武器（Tier 1–4）
 scripts/Projectile.gd     通用子弹与素材贴图
 scripts/Enemy.gd          小怪共用逻辑、跑动动作、远程攻击
 scripts/EnemyOrb.gd       远程红球（飞行/命中/清空）
