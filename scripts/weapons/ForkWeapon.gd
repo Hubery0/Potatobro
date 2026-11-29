@@ -2,6 +2,10 @@ extends "res://scripts/weapons/Weapon.gd"
 
 const SLASH := preload("res://scenes/SlashSweep.tscn")
 
+## 每级成长：攻击距离、扇形半角（度）。
+const REACH := [150.0, 165.0, 185.0, 210.0]
+const HALF := [55.0, 60.0, 67.5, 75.0]
+
 
 func _init() -> void:
 	kind = "fork"
@@ -11,7 +15,11 @@ func _init() -> void:
 
 
 func _reach() -> float:
-	return (130.0 if tier < 3 else 150.0) * range_mult()
+	return float(REACH[tier - 1]) * range_mult()
+
+
+func _half_angle() -> float:
+	return float(HALF[tier - 1])
 
 
 ## 目标在剑够不到的距离时就别挥了，避免空挥。
@@ -22,9 +30,10 @@ func _ready_to_fire() -> bool:
 
 
 ## 横扫前方一整片扇形：范围内的怪都吃伤害，视觉是一把放大的长剑扫过。
+## 每升一级，距离、扇形角度、伤害都会变大，剑本身也会变大。
 func _attack() -> void:
 	var origin: Vector2 = player.global_position
-	var half: float = 55.0 if tier < 3 else 65.0
+	var half: float = _half_angle()
 	var reach: float = _reach()
 	var aim: Vector2 = _aim()
 	# 以攻击范围内怪物的平均方向作为横扫中心，人群偏在一侧时也能尽量扫全

@@ -29,7 +29,7 @@ func _ready() -> void:
 	_sprite.centered = false
 	# 以剑柄末端为旋转轴，剑身朝外
 	_sprite.offset = Vector2(-26.0, -50.0)
-	var s: float = (radius + 45.0) / 200.0
+	var s: float = (radius + 50.0) / 200.0
 	_sprite.scale = Vector2(s, s)
 	_sprite.modulate = color
 	add_child(_sprite)
