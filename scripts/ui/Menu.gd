@@ -33,10 +33,10 @@ const WEAPON_DESC: Dictionary = {
 	"shell": "环绕钉锤，贴身碾压",
 }
 
-const TITLE_MAIN := "土豆"
-const TITLE_ACCENT := "兄弟"
-const TITLE_SIZE := 190
-const TITLE_BASELINE := 228.0
+const TITLE_MAIN := "马铃薯"
+const TITLE_ACCENT := "哥们"
+const TITLE_SIZE := 164
+const TITLE_BASELINE := 222.0
 
 const GAME_SCENE := "res://scenes/Main.tscn"
 
@@ -1124,7 +1124,7 @@ func _draw_credits() -> void:
 	var p := CREDITS_PANEL
 	_draw_panel(p, "制作人名单", "")
 	var lines: Array = [
-		"游戏   TrashDweller",
+		"游戏   Potatobro · 马铃薯哥们",
 		"玩法   复刻《土豆兄弟》",
 		"引擎   Godot 4.7",
 		"美术   assets/game/sprites",

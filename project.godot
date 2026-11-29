@@ -10,11 +10,11 @@ config_version=5
 
 [application]
 
-config/name="TrashDweller"
+config/name="Potatobro"
 config/version="1.0.3"
 run/main_scene="res://scenes/Menu.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
-config/icon="res://icon.svg"
+config/icon="res://icon.png"
 
 [autoload]
 

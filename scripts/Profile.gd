@@ -6,11 +6,12 @@ extends Node
 ## - 设置：音乐/音效音量、全屏，显示在菜单「设置」面板。
 ##
 ## 数据保存在 user://profile.cfg（Windows 下是
-## %APPDATA%\Godot\app_userdata\TrashDweller\profile.cfg），删掉它等于清空记录。
+## %APPDATA%\Godot\app_userdata\Potatobro\profile.cfg），删掉它等于清空记录。
 ## 音量通过独立的 Music / SFX 总线路由，滑块拖动时能实时听到变化。
 
 const SAVE_PATH := "user://profile.cfg"
 const VERSION := "1.0.3"
+const LEGACY_FOLDER := "TrashDweller"
 
 const BUS_MUSIC := "Music"
 const BUS_SFX := "SFX"
@@ -42,8 +43,27 @@ var is_loaded: bool = false
 func _ready() -> void:
 	_ensure_bus(BUS_MUSIC)
 	_ensure_bus(BUS_SFX)
+	_migrate_legacy_profile()
 	load_profile()
 	apply_settings()
+
+
+## 游戏从 TrashDweller 改名成 Potatobro 后，user:// 目录也跟着变了；
+## 首次启动时把旧目录里的存档复制过来，避免丢进度。
+func _migrate_legacy_profile() -> void:
+	if FileAccess.file_exists(save_path):
+		return
+	var legacy := OS.get_user_data_dir().get_base_dir().path_join(LEGACY_FOLDER).path_join("profile.cfg")
+	if not FileAccess.file_exists(legacy):
+		return
+	var data := FileAccess.get_file_as_bytes(legacy)
+	if data.is_empty():
+		return
+	var file := FileAccess.open(save_path, FileAccess.WRITE)
+	if file == null:
+		return
+	file.store_buffer(data)
+	file.close()
 
 
 # ---------------- 读取 / 保存 ----------------
