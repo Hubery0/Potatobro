@@ -32,6 +32,19 @@
 一局结束（被冲走或通关）后，结算界面有「返回主菜单」按钮，也可以按 `Esc` 回去，
 按 `R` 直接重开。
 
+## 暂停、打击感与波次预览
+
+- **暂停菜单**：波次进行中按 `Esc` 暂停，显示当前波次/等级/废料/击杀，可
+  「继续游戏 / 重新开始 / 返回主菜单」；再按 `Esc` 继续。暂停时整局逻辑停止，不会偷跑时间。
+- **打击感**：暴击/击杀时轻微顿帧 + 震屏（带 0.09 秒节流，避免狂闪）；玩家受伤时
+  红屏闪烁 + 更强震屏；Boss 死亡时大顿帧 + 大震屏。低血量时 HUD 也会更紧张。
+- **波次预览**：HUD 左上角新增「下一波」面板，显示下一波能刷到的怪（图标 + 名字，
+  超过 4 种显示 `+N`）；第 19 波会提前显示「最终 BOSS」预警，方便调整站位。
+
+![暂停菜单](docs/pause.png)
+
+![战斗界面（含下一波预览）](docs/prototype.png)
+
 ## 角色选择
 
 点「开始游戏」先进入`角色选择`（`Menu.gd` 里的 `character` 模式，数值在
@@ -277,6 +290,18 @@ godot --headless --path . res://tests/Flow.tscn
 godot --headless --path . res://tests/ProfileCheck.tscn
 ```
 
+暂停/顿帧/波次预览冒烟：
+
+```bash
+godot --headless --path . res://tests/FeelCheck.tscn
+```
+
+暂停菜单截图（输出 `docs/pause.png`）：
+
+```bash
+godot --path . res://tests/PauseShot.tscn
+```
+
 渲染截图（战斗、商店、升级、Boss 四张，输出到 `docs/`）：
 
 ```bash
@@ -335,7 +360,7 @@ scripts/Profile.gd        自动加载：进度存档、音量总线、全屏设
 scripts/data/Characters.gd 5 个角色的初始生命/废料/武器/属性修正
 scripts/data/Difficulties.gd 5 档难度的刷怪/伤害/收益倍率
 scripts/ui/Menu.gd        主菜单绘制与交互、角色/难度/武器选择、设置/进度/制作人名单面板
-scripts/Main.gd           波次、商店、升级、Boss、掉落、音频、怪物素材登记
+scripts/Main.gd           波次、商店、升级、Boss、掉落、音频、怪物素材登记、顿帧/震屏/下一波预览
 scripts/Player.gd         移动、属性、血量、无敌帧
 scripts/WeaponManager.gd  6 格武器、索敌、同名合成、武器美术映射
 scripts/weapons/          9 件武器（Tier 1–4）
@@ -344,8 +369,8 @@ scripts/Enemy.gd          小怪共用逻辑、跑动动作、远程攻击
 scripts/EnemyOrb.gd       远程红球（飞行/命中/清空）
 scripts/fx/SpawnMark.gd   刷怪红 × 预警
 scripts/boss/Boss.gd      Boss 三阶段 11 招
-scripts/ui/HUD.gd         HUD、商店、升级面板、结算与返回菜单、字体与 UI 音效
+scripts/ui/HUD.gd         HUD、商店、升级面板、暂停/下一波预览、结算与返回菜单、字体与 UI 音效
 scripts/ui/DamagePopup.gd 伤害/金币飘字（白/红/黄）
-tests/                    Boss/流程/存档/截图冒烟
+tests/                    Boss/流程/存档/打击感/截图冒烟
 docs/ADD_ENEMY.md         往素材库里加怪物的步骤
 ```

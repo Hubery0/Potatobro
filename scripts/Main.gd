@@ -151,6 +151,13 @@ var _difficulty: int = 1
 var map_index: int = 0
 var _debug_map: int = -1
 
+# 下一波预览（HUD 读取）
+var next_wave_info: Dictionary = {}
+
+# 打击感：顿帧 / 震屏节流
+var _hitstop_until: int = 0
+var _feel_cd: float = 0.0
+
 @onready var player: CharacterBody2D = $Player
 @onready var hud: Control = $HUD/HUDControl
 
@@ -159,6 +166,7 @@ var _rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	_rng.randomize()
+	Engine.time_scale = 1.0
 	add_to_group("main")
 	player.arena_bounds = PLAY_BOUNDS
 	player.died.connect(_on_player_died)
@@ -179,6 +187,8 @@ func _ready() -> void:
 	hud.shop_next.connect(_on_shop_next)
 	hud.levelup_pick.connect(_on_levelup_pick)
 	hud.back_to_menu.connect(_back_to_menu)
+	hud.pause_restart.connect(_restart_run)
+	hud.pause_quit.connect(_back_to_menu)
 	hud.auto_mode = auto_mode
 
 	var mgr: Node = player.get_node("WeaponManager")
@@ -308,6 +318,11 @@ func _scatter_decorations() -> void:
 
 
 func _process(delta: float) -> void:
+	# 顿帧结束就恢复正常速度（用真实时间，不受 time_scale 影响）
+	if _hitstop_until > 0 and Time.get_ticks_msec() >= _hitstop_until:
+		_hitstop_until = 0
+		Engine.time_scale = 1.0
+	_feel_cd = maxf(_feel_cd - delta, 0.0)
 	for key in _sfx_cd.keys():
 		_sfx_cd[key] = maxf(float(_sfx_cd[key]) - delta, 0.0)
 	if toast_time > 0.0:
@@ -334,8 +349,47 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _back_to_menu() -> void:
+	Engine.time_scale = 1.0
 	get_tree().paused = false
 	get_tree().change_scene_to_file(MENU_SCENE)
+
+
+func _restart_run() -> void:
+	Engine.time_scale = 1.0
+	get_tree().paused = false
+	get_tree().reload_current_scene()
+
+
+# ---------------- 打击感 ----------------
+
+## 短暂放慢游戏时间（顿帧）。
+func hitstop(duration: float, scale: float = 0.1) -> void:
+	if duration <= 0.0:
+		return
+	_hitstop_until = maxi(_hitstop_until, Time.get_ticks_msec() + int(duration * 1000.0))
+	Engine.time_scale = minf(Engine.time_scale, scale)
+
+
+func shake(power: float, duration: float = 0.2) -> void:
+	if is_instance_valid(player):
+		player.shake(power, duration)
+
+
+## 命中反馈：暴击/击杀时轻微顿帧 + 震屏（带节流，避免狂闪）。
+func feel_hit(crit: bool, killed: bool) -> void:
+	if _feel_cd > 0.0 or (not crit and not killed):
+		return
+	_feel_cd = 0.09
+	hitstop(0.035 if crit else 0.025, 0.12)
+	shake(2.4 if crit else 1.6, 0.12)
+
+
+## 玩家受伤：更明显的顿帧 + 红屏 + 震屏。
+func feel_player_hurt() -> void:
+	hitstop(0.06, 0.05)
+	shake(7.0, 0.3)
+	if hud != null and hud.has_method("hurt_flash"):
+		hud.call("hurt_flash")
 
 
 # ---------------- 波次 ----------------
@@ -356,8 +410,28 @@ func _start_wave() -> void:
 	hud.close_panels()
 	get_tree().paused = false
 	_toast("第 %d 波" % wave)
+	_update_wave_preview()
 	if debug_trace:
 		print("[run] wave ", wave, " time=", wave_total)
+
+
+## 算出下一波能刷到的怪，给 HUD 做预览。
+func _update_wave_preview() -> void:
+	if wave >= BOSS_WAVE:
+		next_wave_info = {}
+		return
+	var next_wave: int = wave + 1
+	var pool: Array = []
+	for variant in ENEMY_VARIANTS:
+		if int(variant.get("min_wave", 1)) <= next_wave:
+			pool.append(variant)
+	pool.sort_custom(func(a, b): return int(a.get("weight", 0)) > int(b.get("weight", 0)))
+	next_wave_info = {
+		"wave": next_wave,
+		"enemies": pool.slice(0, 4),
+		"more": maxi(pool.size() - 4, 0),
+		"boss": next_wave >= BOSS_WAVE,
+	}
 
 
 func _spawn_pack() -> void:
@@ -783,6 +857,8 @@ func _on_boss_died() -> void:
 	phase = "won"
 	boss = null
 	_clear_enemies()
+	hitstop(0.12, 0.05)
+	shake(10.0, 0.5)
 	hud.close_panels()
 	get_tree().paused = false
 	_record_run(true)
@@ -790,6 +866,7 @@ func _on_boss_died() -> void:
 
 func _on_player_died() -> void:
 	phase = "dead"
+	Engine.time_scale = 1.0
 	_clear_enemies()
 	hud.close_panels()
 	get_tree().paused = false

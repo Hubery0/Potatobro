@@ -458,6 +458,10 @@ func take_damage(amount: int, crit: bool = false) -> void:
 	if popup != null and popup.has_method("pop_damage"):
 		var spread := Vector2(randf_range(-76.0, 76.0), randf_range(-104.0, -46.0))
 		popup.call("pop_damage", global_position + spread, dealt, crit)
+	if crit:
+		var m := get_tree().get_first_node_in_group("main")
+		if m != null and m.has_method("feel_hit"):
+			m.call("feel_hit", true, false)
 	if hp <= 0:
 		_die()
 		return

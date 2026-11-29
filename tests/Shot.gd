@@ -59,5 +59,8 @@ func _ready() -> void:
 func _shot(path: String) -> void:
 	await RenderingServer.frame_post_draw
 	var img: Image = get_viewport().get_texture().get_image()
+	# 高 DPI 下窗口可能是 2560x1440，统一压回 1280x720 再存
+	if img.get_width() != 1280:
+		img.resize(1280, 720, Image.INTERPOLATE_LANCZOS)
 	img.save_png(path)
 	print("[shot] ", path, " ", img.get_size())

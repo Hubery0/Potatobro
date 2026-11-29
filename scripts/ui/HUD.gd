@@ -5,6 +5,8 @@ signal shop_reroll
 signal shop_next
 signal levelup_pick(index: int)
 signal back_to_menu
+signal pause_restart
+signal pause_quit
 
 var player: Node2D = null
 var main: Node2D = null
@@ -24,8 +26,12 @@ var _level_rects: Array[Rect2] = []
 var _reroll_rect := Rect2()
 var _next_rect := Rect2()
 var _menu_rect := Rect2(520.0, 404.0, 240.0, 56.0)
+var _pause_resume_rect := Rect2(470.0, 320.0, 340.0, 52.0)
+var _pause_restart_rect := Rect2(470.0, 386.0, 340.0, 52.0)
+var _pause_quit_rect := Rect2(470.0, 452.0, 340.0, 52.0)
 var _hover: Vector2 = Vector2.ZERO
 var _auto_cd: float = 0.0
+var _hurt_flash: float = 0.0
 var _ui_sfx: AudioStreamPlayer = null
 
 var _card_style: StyleBoxFlat
@@ -104,9 +110,50 @@ func open_levelup(choice_list: Array, lv: int) -> void:
 
 
 func close_panels() -> void:
+	if mode == "pause":
+		get_tree().paused = false
 	mode = "none"
 	offers = []
 	choices = []
+	queue_redraw()
+
+
+func pause_game() -> void:
+	if mode != "none" or main == null or String(main.phase) != "wave":
+		return
+	mode = "pause"
+	get_tree().paused = true
+	_click()
+	queue_redraw()
+
+
+func resume() -> void:
+	if mode != "pause":
+		return
+	mode = "none"
+	get_tree().paused = false
+	_click()
+	queue_redraw()
+
+
+func _restart_run() -> void:
+	if mode != "pause":
+		return
+	get_tree().paused = false
+	_click()
+	pause_restart.emit()
+
+
+func _quit_run() -> void:
+	if mode != "pause":
+		return
+	get_tree().paused = false
+	_click()
+	pause_quit.emit()
+
+
+func hurt_flash() -> void:
+	_hurt_flash = 1.0
 	queue_redraw()
 
 
@@ -114,6 +161,7 @@ func _process(delta: float) -> void:
 	if player == null or main == null:
 		return
 	_hover = get_local_mouse_position()
+	_hurt_flash = maxf(_hurt_flash - delta * 4.0, 0.0)
 
 	if auto_mode and mode != "none":
 		_auto_cd -= delta
@@ -168,6 +216,30 @@ func _gui_input(event: InputEvent) -> void:
 				levelup_pick.emit(i)
 				accept_event()
 				return
+	elif mode == "pause":
+		if _pause_resume_rect.has_point(pos):
+			resume()
+			accept_event()
+		elif _pause_restart_rect.has_point(pos):
+			_restart_run()
+			accept_event()
+		elif _pause_quit_rect.has_point(pos):
+			_quit_run()
+			accept_event()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not (event is InputEventKey and event.pressed and not event.echo):
+		return
+	var key := event as InputEventKey
+	if key.keycode != KEY_ESCAPE:
+		return
+	if mode == "pause":
+		resume()
+		accept_event()
+	elif mode == "none" and main != null and String(main.phase) == "wave":
+		pause_game()
+		accept_event()
 
 
 # ---------------- 基础绘制 ----------------
@@ -210,7 +282,12 @@ func _signed(value: int) -> String:
 func _draw() -> void:
 	if player == null or main == null:
 		return
+	_draw_low_hp()
 	_draw_status()
+	_draw_hurt_flash()
+	if mode == "pause":
+		_draw_pause()
+		return
 	if mode == "none":
 		_draw_boss_bar()
 		if String(main.phase) == "dead" or String(main.phase) == "won":
@@ -249,6 +326,8 @@ func _draw_status() -> void:
 		if diff != null and not diff.is_empty():
 			_text_center(90.0, "难度 %d · %s" % [int(diff.get("level", 1)), String(diff.get("name", ""))],
 				12, Color(1, 0.82, 0.55, 0.85))
+		if int(main.wave) < 20:
+			_draw_wave_preview()
 
 	var mat_tex := _tex("res://assets/game/sprites/Gold/gold_1.png")
 	if mat_tex != null:
@@ -284,6 +363,92 @@ func _draw_status() -> void:
 			if tex != null:
 				draw_texture_rect(tex, Rect2(r.position + Vector2(8.0, 5.0), Vector2(28.0, 28.0)), false)
 			_text(Vector2(r.position.x + 5.0, r.end.y - 4.0), "T%d" % int(w.get("tier")), 10, Color(1, 0.9, 0.6))
+
+
+## 下一波预览：能刷到的怪 + 数量，Boss 波提前预警。
+func _draw_wave_preview() -> void:
+	var info: Dictionary = main.get("next_wave_info")
+	if info == null or info.is_empty():
+		return
+	var panel := Rect2(330.0, 4.0, 210.0, 94.0)
+	draw_style_box(_panel_style, panel)
+	_text(Vector2(panel.position.x + 12.0, 22.0), "下一波 · 第 %d 波" % int(info.get("wave", 0)),
+		12, Color(1.0, 0.9, 0.72, 0.9))
+	if bool(info.get("boss", false)):
+		var boss_tex := _tex("res://assets/game/sprites/Enemies/Enemy_5.png")
+		if boss_tex != null:
+			draw_texture_rect(boss_tex, Rect2(panel.position.x + 12.0, 30.0, 34.0, 34.0), false)
+		_text(Vector2(panel.position.x + 56.0, 52.0), "最终 BOSS", 16, Color(1.0, 0.5, 0.35))
+		_text(Vector2(panel.position.x + 56.0, 72.0), "准备一下", 11, Color(1, 1, 1, 0.5))
+		return
+	var enemies: Array = info.get("enemies", [])
+	for i in enemies.size():
+		var variant: Dictionary = enemies[i]
+		var tex := _tex(String(variant.get("tex", "")))
+		var x: float = panel.position.x + 12.0 + float(i) * 48.0
+		draw_style_box(_slot_style, Rect2(x, 28.0, 34.0, 34.0))
+		if tex != null:
+			draw_texture_rect(tex, Rect2(x + 2.0, 30.0, 30.0, 30.0), false)
+		_text_in(Rect2(x - 7.0, 66.0, 48.0, 12.0), 76.0, String(variant.get("name", "")), 9,
+			Color(1, 1, 1, 0.6))
+	var more: int = int(info.get("more", 0))
+	if more > 0:
+		_text(Vector2(panel.end.x - 30.0, 22.0), "+%d" % more, 10, Color(1, 1, 1, 0.45))
+
+
+func _draw_hurt_flash() -> void:
+	if _hurt_flash <= 0.0:
+		return
+	draw_rect(Rect2(0.0, 0.0, 1280.0, 720.0), Color(0.75, 0.08, 0.04, 0.24 * _hurt_flash))
+
+
+## 低血量时四周泛红，越危险越明显。
+func _draw_low_hp() -> void:
+	var hp: int = int(player.get("hp"))
+	var max_hp: int = int(player.get("max_hp"))
+	if hp <= 0 or max_hp <= 0:
+		return
+	var frac: float = float(hp) / float(max_hp)
+	if frac >= 0.3:
+		return
+	var k: float = clampf((0.3 - frac) / 0.3, 0.0, 1.0)
+	var pulse: float = 0.55 + 0.45 * sin(Time.get_ticks_msec() * 0.006)
+	var a: float = (0.10 + 0.12 * pulse) * k
+	var edge: float = 84.0
+	var c := Color(0.7, 0.05, 0.03, a)
+	var ct := Color(0.7, 0.05, 0.03, 0.0)
+	draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(1280, 0), Vector2(1280, edge), Vector2(0, edge)]),
+		PackedColorArray([c, c, ct, ct]))
+	draw_polygon(PackedVector2Array([Vector2(0, 720 - edge), Vector2(1280, 720 - edge), Vector2(1280, 720), Vector2(0, 720)]),
+		PackedColorArray([ct, ct, c, c]))
+	draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(edge, 0), Vector2(edge, 720), Vector2(0, 720)]),
+		PackedColorArray([c, ct, ct, c]))
+	draw_polygon(PackedVector2Array([Vector2(1280 - edge, 0), Vector2(1280, 0), Vector2(1280, 720), Vector2(1280 - edge, 720)]),
+		PackedColorArray([ct, c, c, ct]))
+
+
+func _draw_pause() -> void:
+	draw_rect(Rect2(0.0, 0.0, 1280.0, 720.0), Color(0, 0, 0, 0.6))
+	var panel := Rect2(430.0, 170.0, 420.0, 380.0)
+	draw_style_box(_panel_style, panel)
+	draw_string_outline(font, Vector2(430.0, 240.0), "已暂停", HORIZONTAL_ALIGNMENT_CENTER, 420.0,
+		36, 7, Color(0.05, 0.04, 0.03, 0.9))
+	draw_string(font, Vector2(430.0, 240.0), "已暂停", HORIZONTAL_ALIGNMENT_CENTER, 420.0, 36,
+		Color(0.97, 0.92, 0.8))
+	draw_string(font, Vector2(430.0, 272.0),
+		"第 %d 波 · Lv.%d · 废料 %d · 击杀 %d" % [int(main.wave), int(main.level),
+		int(main.materials), int(main.kills)], HORIZONTAL_ALIGNMENT_CENTER, 420.0, 14,
+		Color(1, 1, 1, 0.6))
+	draw_rect(Rect2(470.0, 292.0, 340.0, 2.0), Color(1, 0.82, 0.5, 0.25))
+	_draw_ui_button(_pause_resume_rect, "继续游戏", _pause_resume_rect.has_point(_hover))
+	_draw_ui_button(_pause_restart_rect, "重新开始", _pause_restart_rect.has_point(_hover))
+	_draw_ui_button(_pause_quit_rect, "返回主菜单", _pause_quit_rect.has_point(_hover))
+	_text_in(Rect2(430.0, 520.0, 420.0, 20.0), 534.0, "Esc 继续", 12, Color(1, 1, 1, 0.4))
+
+
+func _draw_ui_button(r: Rect2, label: String, hot: bool) -> void:
+	draw_style_box(_btn_hover if hot else _btn_style, r)
+	_text_in(r, r.position.y + 33.0, label, 20, Color(0.95, 0.9, 0.82))
 
 
 func _draw_boss_bar() -> void:

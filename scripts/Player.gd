@@ -103,6 +103,9 @@ func take_damage(amount: int) -> void:
 	hp = maxi(hp - taken, 0)
 	invuln_left = 0.8
 	shake(5.0)
+	var m := get_tree().get_first_node_in_group("main")
+	if m != null and m.has_method("feel_player_hurt"):
+		m.call("feel_player_hurt")
 	health_changed.emit(hp, max_hp)
 	if hp <= 0:
 		died.emit()
@@ -121,7 +124,7 @@ func apply_slow(percent: float, duration: float) -> void:
 
 
 func shake(power: float = 5.0, duration: float = 0.25) -> void:
-	_shake_power = power
+	_shake_power = maxf(_shake_power if _shake_left > 0.0 else 0.0, power)
 	_shake_left = maxf(_shake_left, duration)
 
 

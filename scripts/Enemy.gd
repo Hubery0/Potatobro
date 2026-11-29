@@ -218,6 +218,10 @@ func take_damage(amount: int, crit: bool = false) -> void:
 	var popup := get_tree().get_first_node_in_group("damage_popup")
 	if popup != null and popup.has_method("pop_damage"):
 		popup.call("pop_damage", global_position + Vector2(0.0, -26.0), amount, crit)
+	if crit or hp <= 0:
+		var m := get_tree().get_first_node_in_group("main")
+		if m != null and m.has_method("feel_hit"):
+			m.call("feel_hit", crit, hp <= 0)
 	if hp <= 0:
 		died.emit()
 		queue_free()
