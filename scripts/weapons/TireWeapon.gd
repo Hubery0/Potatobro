@@ -11,11 +11,11 @@ func _init() -> void:
 func _attack() -> void:
 	var aim: Vector2 = _aim()
 	var big: bool = tier >= 3
-	var start: Vector2 = player.global_position + aim * 30.0
+	var start: Vector2 = player.global_position + aim * 38.0
 	var bounds: Rect2 = player.arena_bounds
 	var hit := roll_hit()
-	_spawn_shot(start, aim, 300.0 if big else 260.0, int(hit.damage), "tire", {
-		"radius": 38.0 if big else 26.0,
+	_spawn_shot(start, aim, 330.0 if big else 290.0, int(hit.damage), "tire", {
+		"radius": 46.0 if big else 32.0,
 		"pierce": 99,
 		"lifetime": 4.0,
 		"bounces": 3,

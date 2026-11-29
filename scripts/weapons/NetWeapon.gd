@@ -10,7 +10,7 @@ func _init() -> void:
 
 func _attack() -> void:
 	var center: Vector2 = player.global_position
-	var r: float = (160.0 if tier >= 3 else 90.0) * range_mult()
+	var r: float = _radius()
 	for node in get_tree().get_nodes_in_group("enemies"):
 		if not is_instance_valid(node) or not (node is Node2D):
 			continue
@@ -25,11 +25,15 @@ func _attack() -> void:
 			node.apply_knockback(-to.normalized() * 10.0)
 
 
+func _radius() -> float:
+	return (215.0 if tier >= 3 else 135.0) * range_mult()
+
+
 func _draw() -> void:
 	if not is_instance_valid(player):
 		return
 	var c: Vector2 = player.global_position - global_position
-	var r: float = (160.0 if tier >= 3 else 90.0) * range_mult()
+	var r: float = _radius()
 	draw_circle(c, r, Color(0.35, 0.7, 0.5, 0.09))
 	for i in 10:
 		var a: float = TAU * float(i) / 10.0

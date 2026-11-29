@@ -17,9 +17,9 @@ func _attack() -> void:
 	for i in count:
 		var a: float = deg_to_rad((float(i) - (count - 1) * 0.5) * 14.0)
 		var hit := roll_hit()
-		_spawn_shot(muzzle, aim.rotated(a), 650.0, int(hit.damage), "bone", {
+		_spawn_shot(muzzle, aim.rotated(a), 700.0, int(hit.damage), "bone", {
 			"boomerang": true,
-			"return_after": 0.35 * range_mult(),
+			"return_after": 0.52 * range_mult(),
 			"pierce": 3,
 			"lifetime": 2.2,
 			"crit": hit.crit,

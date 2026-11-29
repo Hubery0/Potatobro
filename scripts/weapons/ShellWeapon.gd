@@ -41,7 +41,7 @@ func _physics_process(delta: float) -> void:
 		for node in get_tree().get_nodes_in_group("enemies"):
 			if not is_instance_valid(node) or not (node is Node2D):
 				continue
-			if node.global_position.distance_to(pos) > 20.0:
+			if node.global_position.distance_to(pos) > 26.0:
 				continue
 			var id: int = node.get_instance_id()
 			if _hit_cd.has(id) and float(_hit_cd[id]) > 0.0:
@@ -59,13 +59,13 @@ func _shell_positions() -> Array[Vector2]:
 	var out: Array[Vector2] = []
 	var c: Vector2 = player.global_position
 	if tier >= 3:
-		out.append(c + Vector2.RIGHT.rotated(_angle) * 40.0)
-		out.append(c + Vector2.RIGHT.rotated(_angle + PI) * 40.0)
-		out.append(c + Vector2.RIGHT.rotated(_angle + PI * 0.5) * 58.0)
-		out.append(c + Vector2.RIGHT.rotated(_angle + PI * 1.5) * 58.0)
+		out.append(c + Vector2.RIGHT.rotated(_angle) * 56.0)
+		out.append(c + Vector2.RIGHT.rotated(_angle + PI) * 56.0)
+		out.append(c + Vector2.RIGHT.rotated(_angle + PI * 0.5) * 78.0)
+		out.append(c + Vector2.RIGHT.rotated(_angle + PI * 1.5) * 78.0)
 	else:
-		out.append(c + Vector2.RIGHT.rotated(_angle) * 40.0)
-		out.append(c + Vector2.RIGHT.rotated(_angle + PI) * 40.0)
+		out.append(c + Vector2.RIGHT.rotated(_angle) * 56.0)
+		out.append(c + Vector2.RIGHT.rotated(_angle + PI) * 56.0)
 	return out
 
 
