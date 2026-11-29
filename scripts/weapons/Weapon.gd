@@ -42,15 +42,23 @@ func _build_icon() -> void:
 	_icon = Sprite2D.new()
 	_icon.name = "Held"
 	_icon.texture = tex
-	_icon.scale = Vector2(0.16, 0.16)
+	_icon.scale = Vector2(_held_scale(), _held_scale())
 	_icon.rotation = position.angle()
 	add_child(_icon)
+
+
+## 挂头顶那格（第一把武器）缩小一点，别压住角色。
+func _held_scale() -> float:
+	var s: float = 0.16 + 0.015 * float(tier - 1)
+	if position.y < -20.0:
+		s *= 0.7
+	return s
 
 
 func _update_icon() -> void:
 	if _icon == null:
 		return
-	var s: float = 0.16 + 0.015 * float(tier - 1)
+	var s: float = _held_scale()
 	_icon.scale = Vector2(s, s)
 
 
@@ -96,6 +104,8 @@ func _play_attack_sfx() -> void:
 func _update_held() -> void:
 	if _icon == null:
 		return
+	var s: float = _held_scale()
+	_icon.scale = Vector2(s, s)
 	var aim_dir := position.normalized()
 	if is_instance_valid(target):
 		aim_dir = (target.global_position - global_position).normalized()
