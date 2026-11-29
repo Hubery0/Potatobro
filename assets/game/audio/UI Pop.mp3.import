@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://d26stgodfnur5"
+path="res://.godot/imported/UI Pop.mp3-1ffc19bf680001441d634a58b2642563.mp3str"
+
+[deps]
+
+source_file="res://assets/game/audio/UI Pop.mp3"
+dest_files=["res://.godot/imported/UI Pop.mp3-1ffc19bf680001441d634a58b2642563.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

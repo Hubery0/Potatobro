@@ -1,0 +1,46 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/Player.gd" id="1_player"]
+[ext_resource type="Script" path="res://scripts/WeaponManager.gd" id="2_manager"]
+[ext_resource type="Script" path="res://scripts/visual/PlayerVisual.gd" id="3_visual"]
+[ext_resource type="Texture2D" path="res://assets/game/sprites/Players/Player_1.png" id="4_player_art"]
+[ext_resource type="Texture2D" path="res://assets/game/sprites/shadow.png" id="5_shadow"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_player"]
+radius = 14.0
+
+[node name="Player" type="CharacterBody2D"]
+z_index = 3
+collision_layer = 2
+collision_mask = 5
+motion_mode = 1
+script = ExtResource("1_player")
+speed = 200.0
+arena_bounds = Rect2(48, 72, 1504, 756)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_player")
+
+[node name="Visual" type="Node2D" parent="."]
+script = ExtResource("3_visual")
+
+[node name="Shadow" type="Sprite2D" parent="Visual"]
+position = Vector2(0, 22)
+modulate = Color(0, 0, 0, 0.35)
+scale = Vector2(0.32, 0.32)
+texture = ExtResource("5_shadow")
+
+[node name="Sprite" type="Sprite2D" parent="Visual"]
+scale = Vector2(0.42, 0.42)
+texture = ExtResource("4_player_art")
+
+[node name="WeaponManager" type="Node2D" parent="."]
+script = ExtResource("2_manager")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position_smoothing_enabled = true
+position_smoothing_speed = 7.0
+limit_left = 0
+limit_top = 0
+limit_right = 1600
+limit_bottom = 900

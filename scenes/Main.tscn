@@ -1,0 +1,46 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/Main.gd" id="1_main"]
+[ext_resource type="PackedScene" path="res://scenes/Player.tscn" id="2_player"]
+[ext_resource type="Script" path="res://scripts/ui/HUD.gd" id="3_hud"]
+[ext_resource type="Texture2D" path="res://assets/game/sprites/BG.png" id="4_bg"]
+[ext_resource type="Texture2D" path="res://assets/game/sprites/Maps/Arena_1.png" id="5_map"]
+[ext_resource type="Script" path="res://scripts/ui/DamagePopup.gd" id="6_popup"]
+
+[node name="Main" type="Node2D"]
+script = ExtResource("1_main")
+
+[node name="Background" type="Sprite2D" parent="."]
+position = Vector2(800, 450)
+scale = Vector2(0.782, 0.782)
+z_index = -6
+texture = ExtResource("4_bg")
+
+[node name="Field" type="Sprite2D" parent="."]
+position = Vector2(800, 450)
+z_index = -5
+texture = ExtResource("5_map")
+
+[node name="Decorations" type="Node2D" parent="."]
+z_index = -4
+
+[node name="Effects" type="Node2D" parent="."]
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+position = Vector2(800, 450)
+
+[node name="DamagePopup" type="Node2D" parent="."]
+z_index = 12
+script = ExtResource("6_popup")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="HUDControl" type="Control" parent="HUD"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3_hud")

@@ -1,0 +1,171 @@
+extends Node2D
+
+const ENEMY_GROUP := "enemies"
+
+const WEAPON_SCRIPTS: Dictionary = {
+	"can": preload("res://scripts/weapons/CanWeapon.gd"),
+	"bottle": preload("res://scripts/weapons/BottleWeapon.gd"),
+	"bone": preload("res://scripts/weapons/FishBoneWeapon.gd"),
+	"fork": preload("res://scripts/weapons/ForkWeapon.gd"),
+	"net": preload("res://scripts/weapons/NetWeapon.gd"),
+	"battery": preload("res://scripts/weapons/BatteryWeapon.gd"),
+	"tire": preload("res://scripts/weapons/TireWeapon.gd"),
+	"shell": preload("res://scripts/weapons/ShellWeapon.gd"),
+}
+
+const TRASH_ORDER := ["can", "bottle", "bone", "fork", "net", "battery", "tire", "shell"]
+
+var TRASH_INFO: Dictionary = {
+	"can": {"name": "手枪", "color": Color(0.42, 0.68, 0.95)},
+	"bottle": {"name": "霰弹枪", "color": Color(0.85, 0.56, 0.3)},
+	"bone": {"name": "战斧", "color": Color(0.45, 0.85, 0.7)},
+	"fork": {"name": "长剑", "color": Color(0.55, 0.9, 0.9)},
+	"net": {"name": "法杖", "color": Color(1.0, 0.8, 0.35)},
+	"battery": {"name": "激光枪", "color": Color(0.9, 0.45, 0.65)},
+	"tire": {"name": "电锯", "color": Color(0.85, 0.4, 0.35)},
+	"shell": {"name": "钉锤", "color": Color(0.8, 0.5, 0.9)},
+}
+
+var WEAPON_ART: Dictionary = {
+	"can": {
+		"held": "res://assets/game/sprites/Weapons/Range/WeaponPistol.png",
+		"icon": "res://assets/game/sprites/Weapons/Icons/weapon_pistol_icon.png",
+	},
+	"bottle": {
+		"held": "res://assets/game/sprites/Weapons/Range/WeaponShotgun.png",
+		"icon": "res://assets/game/sprites/Weapons/Icons/weapon_shotgun_icon.png",
+	},
+	"bone": {
+		"held": "res://assets/game/sprites/Weapons/Melee/Weapon_axe.png",
+		"icon": "res://assets/game/sprites/Weapons/Icons/weapon_axe_icon.png",
+	},
+	"fork": {
+		"held": "res://assets/game/sprites/Weapons/Melee/Weapon_sword.png",
+		"icon": "res://assets/game/sprites/Weapons/Icons/weapon_sword_icon.png",
+	},
+	"net": {
+		"held": "res://assets/game/sprites/Weapons/Melee/Weapon_wand.png",
+		"icon": "res://assets/game/sprites/Weapons/Icons/weapon_wand_icon.png",
+	},
+	"battery": {
+		"held": "res://assets/game/sprites/Weapons/Range/WeaponLaser.png",
+		"icon": "res://assets/game/sprites/Weapons/Icons/weapon_laser_icon.png",
+	},
+	"tire": {
+		"held": "res://assets/game/sprites/Weapons/Melee/Weapon_chainsaw.png",
+		"icon": "res://assets/game/sprites/Weapons/Icons/weapon_chainsaw_icon.png",
+	},
+	"shell": {
+		"held": "res://assets/game/sprites/Weapons/Melee/Weapon_mace.png",
+		"icon": "res://assets/game/sprites/Weapons/Icons/weapon_mace_icon.png",
+	},
+}
+
+signal trash_added(kind: String, result: String)
+
+const MAX_SLOTS: int = 6
+
+@export var refresh_interval: float = 0.5
+
+var player: Node2D = null
+
+var _target: Node2D = null
+var _elapsed: float = 0.0
+
+
+func _enter_tree() -> void:
+	player = get_parent()
+
+
+func _ready() -> void:
+	_refresh_target()
+	_rearrange()
+
+
+func _process(delta: float) -> void:
+	_elapsed += delta
+	if _elapsed < refresh_interval:
+		return
+	_elapsed = 0.0
+	_refresh_target()
+
+
+func get_target() -> Node2D:
+	return _target
+
+
+func get_weapon(kind: String, tier: int = -1) -> Node2D:
+	for child in get_children():
+		if child is Node2D and child.get("kind") == kind:
+			if tier < 0 or int(child.get("tier")) == tier:
+				return child
+	return null
+
+
+func add_weapon(kind: String, tier: int = 1) -> String:
+	if not WEAPON_SCRIPTS.has(kind):
+		return "full"
+	var level: int = clampi(tier, 1, 4)
+	var same := get_weapon(kind, level)
+	if same != null and level < 4:
+		same.upgrade()
+		return "merged"
+	if get_child_count() >= MAX_SLOTS:
+		return "full"
+	var script: Script = WEAPON_SCRIPTS[kind]
+	var weapon: Node2D = script.new()
+	weapon.kind = kind
+	weapon.tier = level
+	add_child(weapon)
+	weapon.set_tier(level)
+	_rearrange()
+	return "added"
+
+
+func can_merge(kind: String, tier: int) -> bool:
+	return tier < 4 and get_weapon(kind, tier) != null
+
+
+func slot_count() -> int:
+	return get_child_count()
+
+
+func has_trash(kind: String) -> bool:
+	return get_weapon(kind) != null
+
+
+func _refresh_target() -> void:
+	_target = _find_nearest_enemy()
+	for weapon in get_children():
+		if weapon.has_method("set_target"):
+			weapon.set_target(_target)
+
+
+func _find_nearest_enemy() -> Node2D:
+	var origin: Vector2 = _get_origin()
+	var nearest: Node2D = null
+	var nearest_dist_sq: float = INF
+	for node in get_tree().get_nodes_in_group(ENEMY_GROUP):
+		var enemy := node as Node2D
+		if enemy == null or enemy.is_queued_for_deletion():
+			continue
+		var dist_sq: float = origin.distance_squared_to(enemy.global_position)
+		if dist_sq < nearest_dist_sq:
+			nearest_dist_sq = dist_sq
+			nearest = enemy
+	return nearest
+
+
+func _get_origin() -> Vector2:
+	return player.global_position if is_instance_valid(player) else Vector2.ZERO
+
+
+func _rearrange() -> void:
+	var weapons := get_children()
+	var count: int = weapons.size()
+	for i in count:
+		var weapon := weapons[i]
+		if weapon is Node2D:
+			var ang: float = -PI * 0.5 + TAU * float(i) / float(maxi(count, 1))
+			weapon.position = Vector2.RIGHT.rotated(ang) * 54.0
+			weapon.queue_redraw()
