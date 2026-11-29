@@ -18,7 +18,7 @@ const WeaponManagerScript := preload("res://scripts/WeaponManager.gd")
 const WeaponScript := preload("res://scripts/weapons/Weapon.gd")
 
 ## 开局武器列表（顺序即界面顺序）与说明。
-const WEAPON_ORDER: Array = ["can", "bottle", "bone", "fork", "net", "battery", "tire", "shell"]
+const WEAPON_ORDER: Array = ["can", "bottle", "bone", "fork", "net", "battery", "tire", "shell", "boomerang"]
 const WEAPON_MELEE: Array = ["bone", "fork", "net", "tire", "shell"]
 ## 钉锤走的是每 0.6 秒一圈的判定，base_interval 是占位值，界面上单独显示。
 const WEAPON_INTERVAL_OVERRIDE: Dictionary = {"shell": 0.6}
@@ -31,6 +31,7 @@ const WEAPON_DESC: Dictionary = {
 	"battery": "连锁闪电，跳跃多个目标",
 	"tire": "弹射电锯，撞墙反弹",
 	"shell": "环绕钉锤，贴身碾压",
+	"boomerang": "去程/回程都带伤害，空中高速旋转",
 }
 
 const TITLE_MAIN := "马铃薯"
@@ -518,7 +519,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_move_selection(1)
 		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
 			_activate()
-		KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8:
+		KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9:
 			var index := int(key.keycode) - int(KEY_1)
 			if mode == "character" and index < Difficulties.count():
 				_set_difficulty(index)
@@ -980,8 +981,12 @@ func _draw_weapon() -> void:
 	var tier_mult: float = float(WeaponScript.TIER_DMG[tier - 1])
 	var dmg: int = int(round(float(info.get("damage", 0.0)) * tier_mult))
 	_text(Vector2(tx, 286.0), "基础伤害  %d" % dmg, 17, Color(0.95, 0.92, 0.86, 0.9))
-	_text(Vector2(tx, 316.0), "攻击间隔  %.2f 秒" % float(info.get("interval", 1.0)), 17,
-		Color(0.95, 0.92, 0.86, 0.9))
+	if kind == "boomerang":
+		_text(Vector2(tx, 316.0), "同时最多  %d 把在飞" % (2 + tier), 17,
+			Color(0.95, 0.92, 0.86, 0.9))
+	else:
+		_text(Vector2(tx, 316.0), "攻击间隔  %.2f 秒" % float(info.get("interval", 1.0)), 17,
+			Color(0.95, 0.92, 0.86, 0.9))
 	_text(Vector2(tx, 348.0), "特性  %s" % String(info.get("desc", "")), 14, Color(1, 1, 1, 0.6))
 
 	for i in _weapon_tiles.size():
@@ -1015,7 +1020,7 @@ func _draw_footer() -> void:
 	if mode == "character":
 		hint = "← → 选角色 · 1–5 选难度 · Enter 下一步"
 	elif mode == "weapon":
-		hint = "← → 选武器 · 1–8 直选 · Enter 开始 · Esc 返回"
+		hint = "← → 选武器 · 1–9 直选 · Enter 开始 · Esc 返回"
 	elif mode != "main":
 		hint = "Esc 返回"
 	_text(Vector2(48.0, 694.0), hint, 13, Color(1, 1, 1, 0.34))

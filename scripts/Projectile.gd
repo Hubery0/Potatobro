@@ -8,6 +8,7 @@ const PROJ_ART: Dictionary = {
 	"bone": {"tex": "res://assets/game/sprites/Weapons/Melee/Weapon_axe.png", "scale": 0.3},
 	"tire": {"tex": "res://assets/game/sprites/Weapons/Melee/Weapon_chainsaw.png", "scale": 0.45},
 	"shard": {"tex": "res://assets/game/sprites/Projectiles/Projectile_5.png", "scale": 0.32},
+	"boomerang": {"tex": "res://assets/game/sprites/Weapons/Range/WeaponBoomerang.png", "scale": 0.2},
 }
 
 @export var damage: int = 6
@@ -25,6 +26,8 @@ const PROJ_ART: Dictionary = {
 @export var knockback: float = 0.0
 @export var spin: float = 0.0
 @export var crit: bool = false
+@export var art_scale: float = 0.0
+@export var return_speed: float = 0.0
 
 var _age: float = 0.0
 var _returning: bool = false
@@ -40,11 +43,14 @@ func _ready() -> void:
 	body_entered.connect(_on_hit_node)
 	area_entered.connect(_on_hit_node)
 	rotation = direction.angle()
+	if kind == "boomerang":
+		add_to_group("boomerang_proj")
 	if PROJ_ART.has(kind):
 		var art: Dictionary = PROJ_ART[kind]
 		_sprite = Sprite2D.new()
 		_sprite.texture = load(String(art["tex"]))
-		_sprite.scale = Vector2.ONE * float(art["scale"])
+		var sc: float = art_scale if art_scale > 0.0 else float(art["scale"])
+		_sprite.scale = Vector2(sc, sc)
 		add_child(_sprite)
 		if kind == "shard":
 			_sprite.modulate = Color(0.6, 0.95, 1.0)
@@ -62,6 +68,9 @@ func _physics_process(delta: float) -> void:
 	if boomerang:
 		if not _returning and _age >= return_after:
 			_returning = true
+			# 回旋镖回程时允许再次命中同一只怪
+			if kind == "boomerang":
+				_hit_ids.clear()
 		if _returning:
 			var p := get_tree().get_first_node_in_group("player") as Node2D
 			if p == null:
@@ -72,8 +81,12 @@ func _physics_process(delta: float) -> void:
 				_finish()
 				return
 			direction = to.normalized()
-			rotation = direction.angle()
-			global_position += direction * speed * 1.15 * delta
+			if spin != 0.0:
+				rotation += spin * delta
+			else:
+				rotation = direction.angle()
+			var back_speed: float = return_speed if return_speed > 0.0 else speed * 1.15
+			global_position += direction * back_speed * delta
 			return
 
 	global_position += direction * speed * delta
