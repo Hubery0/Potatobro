@@ -72,7 +72,8 @@ func _physics_process(delta: float) -> void:
 		var burst_target := _nearest()
 		if burst_target == null:
 			_burst_left = 0
-			_cd = fire_interval
+			# 目标没了就很快重新找，不要空等一整轮
+			_cd = 0.2
 			return
 		_fire(burst_target)
 		_burst_left -= 1
@@ -81,6 +82,10 @@ func _physics_process(delta: float) -> void:
 			_cd = fire_interval
 		return
 	if _cd > 0.0:
+		return
+	if look == null:
+		# 没目标时短暂等待，敌人一进范围就能开火
+		_cd = 0.2
 		return
 	# 开始新一轮连发
 	_burst_left = maxi(burst_count, 1)

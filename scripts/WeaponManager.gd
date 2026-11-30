@@ -117,8 +117,13 @@ const MAX_SLOTS: int = 6
 
 var player: Node2D = null
 
+## 测试用：设置后固定瞄准点/按住鼠标，避免依赖真实鼠标。
+var debug_aim_pos: Vector2 = Vector2.INF
+var debug_fire_held: int = -1
+
 var _target: Node2D = null
 var _elapsed: float = 0.0
+var _aim_point: Node2D = null
 
 
 func _enter_tree() -> void:
@@ -126,16 +131,46 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	_aim_point = Node2D.new()
+	_aim_point.name = "ManualAimPoint"
+	if is_instance_valid(player):
+		player.add_child(_aim_point)
+		_aim_point.global_position = player.global_position + Vector2.RIGHT * 120.0
 	_refresh_target()
 	_rearrange()
 
 
 func _process(delta: float) -> void:
+	if manual() and is_instance_valid(_aim_point):
+		_aim_point.global_position = debug_aim_pos if debug_aim_pos != Vector2.INF else get_global_mouse_position()
 	_elapsed += delta
 	if _elapsed < refresh_interval:
 		return
 	_elapsed = 0.0
 	_refresh_target()
+
+
+## 是否处于手动模式（设置里开启）。
+func manual() -> bool:
+	return Profile.manual_aim
+
+
+## 当前是否按住左键开火；测试可覆盖。
+func fire_held() -> bool:
+	if debug_fire_held >= 0:
+		return debug_fire_held == 1
+	return Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+
+
+## 手动模式下的世界坐标瞄准点（鼠标位置）。
+func aim_world() -> Vector2:
+	if is_instance_valid(_aim_point):
+		return _aim_point.global_position
+	return _get_origin()
+
+
+func aim_point() -> Node2D:
+	return _aim_point
 
 
 func get_target() -> Node2D:
@@ -166,6 +201,8 @@ func add_weapon(kind: String, tier: int = 1) -> String:
 	weapon.tier = level
 	add_child(weapon)
 	weapon.set_tier(level)
+	if weapon.has_method("set_target"):
+		weapon.set_target(_target)
 	_rearrange()
 	return "added"
 
@@ -183,7 +220,10 @@ func has_trash(kind: String) -> bool:
 
 
 func _refresh_target() -> void:
-	_target = _find_nearest_enemy()
+	if manual() and is_instance_valid(_aim_point):
+		_target = _aim_point
+	else:
+		_target = _find_nearest_enemy()
 	for weapon in get_children():
 		if weapon.has_method("set_target"):
 			weapon.set_target(_target)

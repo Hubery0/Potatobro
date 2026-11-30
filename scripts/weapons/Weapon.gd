@@ -76,6 +76,23 @@ func set_target(enemy: Node2D) -> void:
 	target = enemy
 
 
+## 手动模式：鼠标瞄准、按住左键开火。
+func manual() -> bool:
+	return manager != null and manager.has_method("manual") and bool(manager.call("manual"))
+
+
+func _fire_held() -> bool:
+	return manager != null and manager.has_method("fire_held") and bool(manager.call("fire_held"))
+
+
+func _can_manual_fire() -> bool:
+	if not _fire_held():
+		return false
+	if not is_instance_valid(player):
+		return false
+	return int(player.get("hp")) > 0
+
+
 func _process(delta: float) -> void:
 	if not is_instance_valid(player):
 		return
@@ -107,7 +124,11 @@ func _update_held() -> void:
 	var s: float = _held_scale()
 	_icon.scale = Vector2(s, s)
 	var aim_dir := position.normalized()
-	if is_instance_valid(target):
+	if manual() and manager != null:
+		var to_mouse: Vector2 = (manager.call("aim_world") as Vector2) - global_position
+		if to_mouse.length() > 2.0:
+			aim_dir = to_mouse.normalized()
+	elif is_instance_valid(target):
 		aim_dir = (target.global_position - global_position).normalized()
 	if aim_dir == Vector2.ZERO:
 		aim_dir = Vector2.RIGHT
@@ -116,6 +137,8 @@ func _update_held() -> void:
 
 
 func _ready_to_fire() -> bool:
+	if manual():
+		return _can_manual_fire()
 	return is_instance_valid(target)
 
 
@@ -159,6 +182,11 @@ func _muzzle() -> Vector2:
 
 
 func _aim() -> Vector2:
+	if manual() and manager != null:
+		var to_mouse: Vector2 = (manager.call("aim_world") as Vector2) - _muzzle()
+		if to_mouse.length() > 0.001:
+			return to_mouse.normalized()
+		return Vector2.RIGHT
 	if not is_instance_valid(target):
 		return Vector2.RIGHT
 	return (target.global_position - _muzzle()).normalized()

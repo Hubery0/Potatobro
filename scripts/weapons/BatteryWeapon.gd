@@ -11,9 +11,18 @@ func _init() -> void:
 func _attack() -> void:
 	var jumps: int = 5 if tier >= 3 else 2
 	var current: Node2D = target
+	var aim_pos: Vector2 = player.global_position + Vector2.RIGHT
+	if manual() and manager != null:
+		aim_pos = manager.call("aim_world") as Vector2
+		current = _nearest(aim_pos, 46.0, [])
+	elif is_instance_valid(target):
+		aim_pos = target.global_position
 	var hit: Array = []
 	var pts: PackedVector2Array = PackedVector2Array()
 	pts.append(player.global_position)
+	if manual() and not is_instance_valid(current):
+		# 手动模式没点中怪时，只画一道指向鼠标的激光，不造成伤害
+		pts.append(aim_pos)
 	var first_hit := roll_hit()
 	var dmg: float = float(first_hit.damage)
 	var crit_pending: bool = first_hit.crit
@@ -35,7 +44,7 @@ func _attack() -> void:
 		fx.duration = 0.16
 		_world().add_child(fx)
 		fx.global_position = Vector2.ZERO
-	if tier >= 3:
+	if tier >= 3 and not hit.is_empty():
 		for node in get_tree().get_nodes_in_group("enemies"):
 			if not is_instance_valid(node) or not (node is Node2D):
 				continue

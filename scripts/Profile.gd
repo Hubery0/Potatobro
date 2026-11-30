@@ -36,6 +36,8 @@ var last_map: int = 0
 var music_volume: float = 0.7
 var sfx_volume: float = 0.8
 var fullscreen: bool = false
+## 手动模式：鼠标瞄准、左键攻击；炮台改为左键放置（炮台仍自动攻击）。
+var manual_aim: bool = false
 
 var is_loaded: bool = false
 
@@ -87,6 +89,7 @@ func load_profile() -> void:
 	music_volume = clampf(float(cfg.get_value("settings", "music_volume", 0.7)), 0.0, 1.0)
 	sfx_volume = clampf(float(cfg.get_value("settings", "sfx_volume", 0.8)), 0.0, 1.0)
 	fullscreen = bool(cfg.get_value("settings", "fullscreen", false))
+	manual_aim = bool(cfg.get_value("settings", "manual_aim", false))
 
 
 func save_profile() -> bool:
@@ -104,6 +107,7 @@ func save_profile() -> bool:
 	cfg.set_value("settings", "music_volume", music_volume)
 	cfg.set_value("settings", "sfx_volume", sfx_volume)
 	cfg.set_value("settings", "fullscreen", fullscreen)
+	cfg.set_value("settings", "manual_aim", manual_aim)
 	cfg.set_value("meta", "version", VERSION)
 	var err := cfg.save(save_path)
 	if err == OK:

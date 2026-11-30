@@ -51,6 +51,10 @@ func _physics_process(delta: float) -> void:
 	var dir: Vector2 = _read_move_input()
 	if dir != Vector2.ZERO:
 		facing = dir
+	if Profile.manual_aim:
+		var to_mouse: Vector2 = get_global_mouse_position() - global_position
+		if to_mouse.length() > 8.0:
+			facing = to_mouse.normalized()
 	velocity = dir * speed * (1.0 + bonus_move_speed) * _slow_factor
 	move_and_slide()
 	global_position = global_position.clamp(arena_bounds.position, arena_bounds.end)

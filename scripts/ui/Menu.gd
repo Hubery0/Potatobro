@@ -148,6 +148,7 @@ var _credits_back := Rect2()
 var _music_slider := Rect2()
 var _sfx_slider := Rect2()
 var _fullscreen_rect := Rect2()
+var _manual_rect := Rect2()
 var _stat_rects: Array[Rect2] = []
 
 var _char_index: int = 0
@@ -345,6 +346,7 @@ func _layout() -> void:
 	_music_slider = Rect2(SETTINGS_PANEL.position.x + 300.0, 293.0, 340.0, 14.0)
 	_sfx_slider = Rect2(SETTINGS_PANEL.position.x + 300.0, 369.0, 340.0, 14.0)
 	_fullscreen_rect = Rect2(SETTINGS_PANEL.position.x + 300.0, 432.0, 120.0, 40.0)
+	_manual_rect = Rect2(SETTINGS_PANEL.position.x + 580.0, 432.0, 120.0, 40.0)
 	_settings_back = Rect2(SCREEN.x * 0.5 - 110.0, 500.0, 220.0, 52.0)
 
 	_stat_rects = [
@@ -693,6 +695,10 @@ func _on_press(pos: Vector2) -> void:
 				_set_volume_from_x(pos.x)
 			elif _fullscreen_rect.has_point(pos):
 				Profile.toggle_fullscreen()
+				Profile.save_profile()
+				_click()
+			elif _manual_rect.has_point(pos):
+				Profile.manual_aim = not Profile.manual_aim
 				Profile.save_profile()
 				_click()
 			elif _settings_back.has_point(pos):
@@ -1079,7 +1085,13 @@ func _draw_settings() -> void:
 	draw_style_box(_btn_hot_style if Profile.fullscreen else _btn_style, _fullscreen_rect)
 	_text_in(_fullscreen_rect, "开" if Profile.fullscreen else "关", 20, C_BTN_TEXT, true, 5)
 
+	_text(Vector2(p.position.x + 450.0, 458.0), "操作模式", 20, C_CREAM, HORIZONTAL_ALIGNMENT_LEFT, -1, 4)
+	draw_style_box(_btn_hot_style if Profile.manual_aim else _btn_style, _manual_rect)
+	_text_in(_manual_rect, "手动" if Profile.manual_aim else "自动", 20, C_BTN_TEXT, true, 5)
+
 	_text(Vector2(p.position.x + 64.0, 556.0), "F11 也能切换全屏", 13, Color(1, 1, 1, 0.35))
+	_text(Vector2(p.position.x + 450.0, 486.0), "手动：鼠标瞄准，左键攻击 / 放置炮台",
+		11, Color(1, 1, 1, 0.35))
 	_draw_menu_button(_settings_back, "返回", _settings_back.has_point(_mouse), 22)
 
 

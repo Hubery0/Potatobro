@@ -14,8 +14,11 @@ func _attack() -> void:
 	if tier >= 4:
 		count += 1
 	var area: float = 60.0 * range_mult()
+	var aim_pos: Vector2 = target.global_position if is_instance_valid(target) else player.global_position + Vector2.RIGHT
+	if manual() and manager != null:
+		aim_pos = manager.call("aim_world") as Vector2
 	for i in count:
-		var dest: Vector2 = target.global_position + Vector2(0.0, (float(i) - (count - 1) * 0.5) * 42.0)
+		var dest: Vector2 = aim_pos + Vector2(0.0, (float(i) - (count - 1) * 0.5) * 42.0)
 		var dir: Vector2 = (dest - muzzle).normalized()
 		var flight: float = clampf(muzzle.distance_to(dest) / 540.0, 0.3, 1.2)
 		var hit := roll_hit()

@@ -19,8 +19,10 @@ func _reach() -> float:
 	return (120.0 + 12.0 * float(tier - 1)) * range_mult()
 
 
-## 目标不在火焰射程内就不喷，避免对着远处空喷。
+## 目标不在火焰射程内就不喷，避免对着远处空喷；手动模式按住左键朝鼠标喷。
 func _ready_to_fire() -> bool:
+	if manual():
+		return _can_manual_fire()
 	if not is_instance_valid(player) or not is_instance_valid(target):
 		return false
 	return player.global_position.distance_to(target.global_position) <= _reach() + HIT_MARGIN

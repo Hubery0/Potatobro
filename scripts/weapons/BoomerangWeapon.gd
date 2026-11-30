@@ -24,6 +24,8 @@ func _capacity() -> int:
 
 
 func _ready_to_fire() -> bool:
+	if manual():
+		return _can_manual_fire() and _in_flight < _capacity()
 	if not is_instance_valid(player) or not is_instance_valid(target):
 		return false
 	if _in_flight >= _capacity():

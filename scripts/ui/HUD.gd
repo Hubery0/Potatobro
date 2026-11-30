@@ -300,6 +300,21 @@ func _draw() -> void:
 			_draw_shop()
 		elif mode == "levelup":
 			_draw_levelup()
+	if mode == "none" and Profile.manual_aim:
+		_draw_manual_ui()
+
+
+## 手动模式：鼠标处画准星，底部提示。
+func _draw_manual_ui() -> void:
+	var m: Vector2 = get_viewport().get_mouse_position()
+	var col := Color(1.0, 0.9, 0.6, 0.75)
+	draw_arc(m, 9.0, 0.0, TAU, 20, col, 1.5, true)
+	draw_line(m + Vector2(-15.0, 0.0), m + Vector2(-7.0, 0.0), col, 1.5, true)
+	draw_line(m + Vector2(7.0, 0.0), m + Vector2(15.0, 0.0), col, 1.5, true)
+	draw_line(m + Vector2(0.0, -15.0), m + Vector2(0.0, -7.0), col, 1.5, true)
+	draw_line(m + Vector2(0.0, 7.0), m + Vector2(0.0, 15.0), col, 1.5, true)
+	_text_center(704.0, "手动模式 · 鼠标瞄准 / 左键射击 · 炮台左键放置", 12,
+		Color(1, 1, 1, 0.4))
 
 
 func _draw_status() -> void:

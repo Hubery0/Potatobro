@@ -23,7 +23,12 @@ func _max_turrets() -> int:
 
 
 func _ready_to_fire() -> bool:
-	if not is_instance_valid(player) or not is_instance_valid(target):
+	if not is_instance_valid(player):
+		return false
+	if manual():
+		if not _can_manual_fire():
+			return false
+	elif not is_instance_valid(target):
 		return false
 	_turrets = _turrets.filter(func(t): return is_instance_valid(t))
 	return _turrets.size() < _max_turrets()
@@ -40,8 +45,12 @@ func _attack() -> void:
 	s.fire_interval = maxf(0.85, 1.75 - 0.16 * float(tier))
 	s.range = 230.0 + 12.0 * float(tier)
 	_world().add_child(s)
-	var dir: Vector2 = _aim()
-	var pos: Vector2 = player.global_position + dir * 34.0
+	var pos: Vector2
+	if manual() and manager != null:
+		# 手动模式：炮台放在鼠标点的位置，放好后仍然自动攻击
+		pos = manager.call("aim_world") as Vector2
+	else:
+		pos = player.global_position + _aim() * 34.0
 	var b: Rect2 = player.arena_bounds.grow(-30.0)
 	pos.x = clampf(pos.x, b.position.x, b.end.x)
 	pos.y = clampf(pos.y, b.position.y, b.end.y)

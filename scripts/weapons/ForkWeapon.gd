@@ -22,8 +22,10 @@ func _half_angle() -> float:
 	return float(HALF[tier - 1])
 
 
-## 目标在剑够不到的距离时就别挥了，避免空挥。
+## 目标在剑够不到的距离时就别挥了，避免空挥；手动模式则点一下挥一下。
 func _ready_to_fire() -> bool:
+	if manual():
+		return _can_manual_fire()
 	if not is_instance_valid(player) or not is_instance_valid(target):
 		return false
 	return player.global_position.distance_to(target.global_position) <= _reach() + 18.0
@@ -47,7 +49,7 @@ func _attack() -> void:
 			continue
 		sum += to.normalized()
 		count += 1
-	if count >= 2 and sum.length() > 0.05:
+	if not manual() and count >= 2 and sum.length() > 0.05:
 		aim = sum.normalized()
 
 	var hits: int = 1
