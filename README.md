@@ -63,11 +63,11 @@
 
 ## 武器选择
 
-选完角色和难度后进入武器选择页：10 件武器（手枪/霰弹枪/战斧/长剑/法杖/激光枪/电锯/钉锤/回旋镖/冰霜弩）
+选完角色和难度后进入武器选择页：11 件武器（手枪/霰弹枪/战斧/长剑/法杖/激光枪/电锯/钉锤/回旋镖/冰霜弩/火焰喷射器）
 任选一件作为**开局武器**，卡片上会显示类型、基础伤害、攻击间隔和特性；Tier 由角色决定
 （节俭者 T1，其余角色 T2）。
 
-`← →` 或 `1–9 / 0` 选武器，`Enter` / 「开始游戏」进入游戏，`Esc` 回角色页；选择同样存进存档，
+`← →` 或 `1–9 / 0 / -` 选武器，`Enter` / 「开始游戏」进入游戏，`Esc` 回角色页；选择同样存进存档，
 下次打开会默认选中上次的武器。
 
 近战武器（战斧/长剑/法杖/电锯/钉锤）的攻击距离都调大了：长剑改成**巨剑横扫**——把武器贴图放大后
@@ -105,6 +105,16 @@
 T3 起一次两箭、T4 三箭，箭矢可以穿透 2 个目标；升级同时提升伤害、减速和冰霜层数。
 
 ![冰霜弩](docs/frostbow.png)
+
+### 火焰喷射器
+
+短距离锥形火焰（T1 120px / 24°，T4 156px / 30°），每 0.28 秒喷一次；
+命中会**点燃**目标，每 0.5 秒跳一次橙色伤害，持续 2 秒，重复命中刷新时间并取更高的每跳伤害。
+射程短、角度宽，适合贴脸清群；先冰霜弩冻住再接火焰，或者用回旋镖把怪聚过来烧都很舒服。
+
+火焰特效直接用你给的锥形火焰贴图，拉长压扁成一道喷出去的火焰，带闪烁和淡出。
+
+![火焰喷射器](docs/flame.png)
 
 ![武器选择](docs/menu_weapon.png)
 
@@ -312,6 +322,12 @@ godot --headless --path . res://tests/FeelCheck.tscn
 godot --headless --path . res://tests/FrostCheck.tscn
 ```
 
+火焰喷射器冒烟（锥形命中、点燃、背后不命中）：
+
+```bash
+godot --headless --path . res://tests/FlameCheck.tscn
+```
+
 暂停菜单截图（输出 `docs/pause.png`）：
 
 ```bash
@@ -322,6 +338,12 @@ godot --path . res://tests/PauseShot.tscn
 
 ```bash
 godot --path . res://tests/FrostShot.tscn
+```
+
+火焰喷射器战斗截图（输出 `docs/flame.png`）：
+
+```bash
+godot --path . res://tests/FlameShot.tscn
 ```
 
 渲染截图（战斗、商店、升级、Boss 四张，输出到 `docs/`）：
@@ -385,7 +407,7 @@ scripts/ui/Menu.gd        主菜单绘制与交互、角色/难度/武器选择�
 scripts/Main.gd           波次、商店、升级、Boss、掉落、音频、怪物素材登记、顿帧/震屏/下一波预览
 scripts/Player.gd         移动、属性、血量、无敌帧
 scripts/WeaponManager.gd  6 格武器、索敌、同名合成、武器美术映射
-scripts/weapons/          10 件武器（Tier 1–4）
+scripts/weapons/          11 件武器（Tier 1–4）
 scripts/Projectile.gd     通用子弹与素材贴图
 scripts/Enemy.gd          小怪共用逻辑、跑动动作、远程攻击
 scripts/EnemyOrb.gd       远程红球（飞行/命中/清空）

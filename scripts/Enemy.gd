@@ -45,6 +45,9 @@ const FREEZE_STACKS: int = 5
 var _frost_stacks: int = 0
 var _frost_decay: float = 0.0
 var _freeze_left: float = 0.0
+var _burn_left: float = 0.0
+var _burn_tick: float = 0.0
+var _burn_damage: int = 0
 var _knockback: Vector2 = Vector2.ZERO
 var _flash: float = 0.0
 var _time: float = 0.0
@@ -91,6 +94,16 @@ func _physics_process(delta: float) -> void:
 			_frost_stacks = 0
 	if _freeze_left > 0.0:
 		_freeze_left = maxf(_freeze_left - delta, 0.0)
+	if _burn_left > 0.0:
+		_burn_left -= delta
+		_burn_tick -= delta
+		if _burn_tick <= 0.0:
+			_burn_tick = 0.5
+			take_damage(maxi(_burn_damage, 1), false, true)
+			if hp <= 0:
+				return
+		if _burn_left <= 0.0:
+			_burn_damage = 0
 	_knockback = _knockback.move_toward(Vector2.ZERO, 640.0 * delta)
 
 	var player := get_tree().get_first_node_in_group("player") as Node2D
@@ -204,6 +217,8 @@ func _animate(delta: float) -> void:
 		_sprite.modulate = Color(1.0, 0.5 + 0.42 * charge_k, 0.45)
 	elif _freeze_left > 0.0:
 		_sprite.modulate = Color(0.62, 0.82, 1.2)
+	elif _burn_left > 0.0:
+		_sprite.modulate = Color(1.0, 0.72 + 0.06 * sin(_time * 24.0), 0.5)
 	elif _slow_left > 0.0:
 		_sprite.modulate = Color(0.75, 0.88, 1.0)
 	else:
@@ -221,7 +236,7 @@ func _touch_player() -> void:
 			return
 
 
-func take_damage(amount: int, crit: bool = false) -> void:
+func take_damage(amount: int, crit: bool = false, burn: bool = false) -> void:
 	if hp <= 0:
 		return
 	# 冻结目标受到额外伤害，方便近战/回旋镖补刀
@@ -233,7 +248,9 @@ func take_damage(amount: int, crit: bool = false) -> void:
 	if scene != null and scene.has_method("play_sfx"):
 		scene.call("play_sfx", "hit")
 	var popup := get_tree().get_first_node_in_group("damage_popup")
-	if popup != null and popup.has_method("pop_damage"):
+	if burn and popup != null and popup.has_method("pop_burn"):
+		popup.call("pop_burn", global_position + Vector2(0.0, -26.0), amount)
+	elif popup != null and popup.has_method("pop_damage"):
 		popup.call("pop_damage", global_position + Vector2(0.0, -26.0), amount, crit)
 	if crit or hp <= 0:
 		var m := get_tree().get_first_node_in_group("main")
@@ -266,6 +283,16 @@ func apply_frost(stacks: int, freeze_time: float = 1.2) -> void:
 
 func apply_knockback(impulse: Vector2) -> void:
 	_knockback += impulse
+
+
+## 点燃：每 0.5 秒跳一次伤害，重复命中会刷新时间并取更高的每跳伤害。
+func apply_burn(amount: int, duration: float = 2.0) -> void:
+	if hp <= 0 or amount <= 0:
+		return
+	_burn_damage = maxi(_burn_damage, amount)
+	_burn_left = maxf(_burn_left, duration)
+	if _burn_tick <= 0.0:
+		_burn_tick = 0.2
 
 
 func _draw() -> void:
