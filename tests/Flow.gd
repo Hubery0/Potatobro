@@ -8,6 +8,7 @@ extends Node
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	Profile.manual_aim = false
 	var watcher := Node.new()
 	watcher.name = "FlowWatcher"
 	watcher.set_script(load("res://tests/FlowWatcher.gd"))

@@ -10,6 +10,7 @@ var distance: float = 46.0
 var lateral: float = 0.0
 var art_scale: float = 0.35
 var duration: float = 0.15
+var delay: float = 0.0
 var color: Color = Color(1.0, 1.0, 1.0, 1.0)
 
 var _time: float = 0.0
@@ -29,12 +30,17 @@ func _ready() -> void:
 	_sprite.scale = Vector2.ONE * art_scale
 	_sprite.rotation = direction.angle()
 	_sprite.modulate = color
+	if delay > 0.0:
+		_sprite.modulate.a = 0.0
 	add_child(_sprite)
 
 
 func _process(delta: float) -> void:
 	_time += delta
-	var k: float = clampf(_time / maxf(duration, 0.001), 0.0, 1.0)
+	if _time < delay:
+		return
+	var t: float = _time - delay
+	var k: float = clampf(t / maxf(duration, 0.001), 0.0, 1.0)
 	# 先快速伸出，最后 45% 稍微回收并淡出
 	var out_k: float = clampf(k / 0.55, 0.0, 1.0)
 	var extend: float = 1.0 - pow(1.0 - out_k, 2.0)
@@ -46,5 +52,5 @@ func _process(delta: float) -> void:
 		_sprite.rotation = direction.angle() + sin(k * PI) * 0.06 * signf(lateral)
 		_sprite.scale = Vector2.ONE * art_scale * (1.0 + 0.12 * (1.0 - k))
 		_sprite.modulate.a = color.a * (1.0 - pow(k, 3.0))
-	if _time >= duration:
+	if t >= duration:
 		queue_free()

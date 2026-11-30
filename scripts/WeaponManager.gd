@@ -124,6 +124,7 @@ var debug_fire_held: int = -1
 var _target: Node2D = null
 var _elapsed: float = 0.0
 var _aim_point: Node2D = null
+var _last_manual: bool = false
 
 
 func _enter_tree() -> void:
@@ -136,11 +137,17 @@ func _ready() -> void:
 	if is_instance_valid(player):
 		player.add_child(_aim_point)
 		_aim_point.global_position = player.global_position + Vector2.RIGHT * 120.0
+	_last_manual = manual()
 	_refresh_target()
 	_rearrange()
 
 
 func _process(delta: float) -> void:
+	var now_manual: bool = manual()
+	if now_manual != _last_manual:
+		# 暂停菜单/设置里切换模式后，立刻换目标，别对着旧目标多打半秒
+		_last_manual = now_manual
+		_refresh_target()
 	if manual() and is_instance_valid(_aim_point):
 		_aim_point.global_position = debug_aim_pos if debug_aim_pos != Vector2.INF else get_global_mouse_position()
 	_elapsed += delta

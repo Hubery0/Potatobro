@@ -14,6 +14,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_parse_args()
 	Profile.save_path = OS.get_environment("TEMP").path_join("map_shot.cfg")
+	Profile.manual_aim = false
 	Profile.selected_character = 0
 	Profile.selected_weapon = ""
 

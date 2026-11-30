@@ -29,6 +29,8 @@ var _menu_rect := Rect2(520.0, 404.0, 240.0, 56.0)
 var _pause_resume_rect := Rect2(470.0, 320.0, 340.0, 52.0)
 var _pause_restart_rect := Rect2(470.0, 386.0, 340.0, 52.0)
 var _pause_quit_rect := Rect2(470.0, 452.0, 340.0, 52.0)
+var _pause_auto_rect := Rect2(600.0, 516.0, 110.0, 38.0)
+var _pause_manual_rect := Rect2(720.0, 516.0, 110.0, 38.0)
 var _hover: Vector2 = Vector2.ZERO
 var _auto_cd: float = 0.0
 var _hurt_flash: float = 0.0
@@ -217,7 +219,17 @@ func _gui_input(event: InputEvent) -> void:
 				accept_event()
 				return
 	elif mode == "pause":
-		if _pause_resume_rect.has_point(pos):
+		if _pause_auto_rect.has_point(pos):
+			Profile.manual_aim = false
+			Profile.save_profile()
+			_click()
+			accept_event()
+		elif _pause_manual_rect.has_point(pos):
+			Profile.manual_aim = true
+			Profile.save_profile()
+			_click()
+			accept_event()
+		elif _pause_resume_rect.has_point(pos):
 			resume()
 			accept_event()
 		elif _pause_restart_rect.has_point(pos):
@@ -313,8 +325,6 @@ func _draw_manual_ui() -> void:
 	draw_line(m + Vector2(7.0, 0.0), m + Vector2(15.0, 0.0), col, 1.5, true)
 	draw_line(m + Vector2(0.0, -15.0), m + Vector2(0.0, -7.0), col, 1.5, true)
 	draw_line(m + Vector2(0.0, 7.0), m + Vector2(0.0, 15.0), col, 1.5, true)
-	_text_center(704.0, "手动模式 · 鼠标瞄准 / 左键射击 · 炮台左键放置", 12,
-		Color(1, 1, 1, 0.4))
 
 
 func _draw_status() -> void:
@@ -444,7 +454,7 @@ func _draw_low_hp() -> void:
 
 func _draw_pause() -> void:
 	draw_rect(Rect2(0.0, 0.0, 1280.0, 720.0), Color(0, 0, 0, 0.6))
-	var panel := Rect2(430.0, 170.0, 420.0, 380.0)
+	var panel := Rect2(430.0, 170.0, 420.0, 470.0)
 	draw_style_box(_panel_style, panel)
 	draw_string_outline(font, Vector2(430.0, 240.0), "已暂停", HORIZONTAL_ALIGNMENT_CENTER, 420.0,
 		36, 7, Color(0.05, 0.04, 0.03, 0.9))
@@ -458,7 +468,12 @@ func _draw_pause() -> void:
 	_draw_ui_button(_pause_resume_rect, "继续游戏", _pause_resume_rect.has_point(_hover))
 	_draw_ui_button(_pause_restart_rect, "重新开始", _pause_restart_rect.has_point(_hover))
 	_draw_ui_button(_pause_quit_rect, "返回主菜单", _pause_quit_rect.has_point(_hover))
-	_text_in(Rect2(430.0, 520.0, 420.0, 20.0), 534.0, "Esc 继续", 12, Color(1, 1, 1, 0.4))
+	_text(Vector2(470.0, 541.0), "操作模式", 16, Color(0.95, 0.9, 0.82))
+	draw_style_box(_btn_hover if not Profile.manual_aim else _btn_style, _pause_auto_rect)
+	_text_in(_pause_auto_rect, 541.0, "自动", 17, Color(0.95, 0.9, 0.82))
+	draw_style_box(_btn_hover if Profile.manual_aim else _btn_style, _pause_manual_rect)
+	_text_in(_pause_manual_rect, 541.0, "手动", 17, Color(0.95, 0.9, 0.82))
+	_text_in(Rect2(430.0, 604.0, 420.0, 20.0), 618.0, "Esc 继续", 12, Color(1, 1, 1, 0.4))
 
 
 func _draw_ui_button(r: Rect2, label: String, hot: bool) -> void:

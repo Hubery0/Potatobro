@@ -15,6 +15,7 @@ var _backup: Dictionary = {}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	Profile.manual_aim = false
 	_parse_args()
 
 	await get_tree().process_frame

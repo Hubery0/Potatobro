@@ -8,6 +8,7 @@ var _ok := true
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	Profile.save_path = OS.get_environment("TEMP").path_join("new_weapons_test.cfg")
+	Profile.manual_aim = false
 	Profile.selected_character = 0
 	Profile.selected_weapon = ""
 	await _melee_case("gauntlet", 60.0, 200.0, "拳套")

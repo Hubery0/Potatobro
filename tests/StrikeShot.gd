@@ -5,6 +5,7 @@ extends Node
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	Profile.save_path = OS.get_environment("TEMP").path_join("strike_shot.cfg")
+	Profile.manual_aim = false
 	Profile.selected_character = 0
 	Profile.selected_weapon = ""
 	await _shoot("gauntlet", 60.0, "gauntlet.png")
