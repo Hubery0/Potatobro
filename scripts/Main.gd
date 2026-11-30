@@ -214,6 +214,7 @@ func _apply_character() -> void:
 	player.hp = player.max_hp
 	materials = int(char_def.get("materials", 20))
 	player.apply_stats(char_def.get("mods", {}))
+	player.passive = String(char_def.get("passive", ""))
 	_price_mult = float(char_def.get("price_mult", 1.0))
 	if debug_trace:
 		print("[run] character=", char_def.get("name"), " hp=", player.max_hp,

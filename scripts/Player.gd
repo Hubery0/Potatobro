@@ -24,6 +24,7 @@ var luck: float = 0.0
 var harvesting: float = 0.0
 var regen: float = 0.0
 var pickup_radius: float = 70.0
+var passive: String = ""
 
 var _slow_left: float = 0.0
 var _slow_factor: float = 1.0

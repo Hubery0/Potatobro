@@ -57,6 +57,10 @@
 | 独眼海盗 | 暴力 | +20% 伤害、+10% 暴击 | -10% 射程、-5% 闪避 | 100 血 · 15 废料 · T2 |
 | 兔子 | 敏捷 | +12% 移速、+10% 闪避、+20 拾取 | -8% 伤害 | 100 血 · 20 废料 · T2 |
 | 骑士 | 坦克 | 160 血、+4 护甲 | -12% 移速、-8% 攻速 | 160 血 · 15 废料 · T2 |
+| 工程师 | 工程 | 炮台持续 +30%、最多 3 台、+1 护甲 | -5% 伤害 | 110 血 · 25 废料 · T2 哨戒炮 |
+
+工程师（第 6 个角色）开局自带 **T2 哨戒炮**：普通角色同时最多 2 台炮台，工程师可以放 **3 台**，
+而且每台炮台持续时间 ×1.3（T2 从 11 秒变成 14.3 秒）；代价是 -5% 伤害和 110 点生命。
 
 `← →` 选角色、`1–5` 选难度、`Enter` 下一步。角色和难度都会记进存档。
 「运行选项」（碰撞区域/无尽/禁用物品/合作）暂未实现。
@@ -225,7 +229,7 @@ T3 起一次两箭、T4 三箭，箭矢可以穿透 2 个目标；升级同时�
 
 | 素材 | 用在哪 |
 | --- | --- |
-| `Players/Player_1..5.png` | 5 个可选角色：土豆兄弟/独眼海盗/节俭者/兔子/骑士 |
+| `Players/Player_1..6.png` | 6 个可选角色：土豆兄弟/独眼海盗/节俭者/兔子/骑士/工程师 |
 | `Enemies/Enemy_1..9.png` | 9 种小怪：杂兵、骷髅、角鬼、喇叭、重装、史莱姆、独眼触手、眼魔、角魔 |
 | `Enemies/Enemy_5.png` → `Enemy_3.png` → `Enemy_2.png` | Boss 三阶段形态 |
 | `Weapons/Icons/*` + `Weapons/Range|Melee/*` | 商店图标、武器槽、角色手持武器 |
@@ -299,7 +303,7 @@ godot --path . res://scenes/Main.tscn -- --wave 6 --rich --trace
 ```
 
 - `--wave N`：从第 N 波开始（`--wave 20` 直接打 Boss）。
-- `--char N`：用第 N 个角色开局（1–5，对应角色选择里的顺序）。
+- `--char N`：用第 N 个角色开局（1–6，对应角色选择里的顺序）。
 - `--diff N`：用第 N 档难度开局（1–5）。
 - `--map N`：固定用第 N 张地图（1–2），不看随机。
 - `--boss`：等同第 20 波。
@@ -380,6 +384,12 @@ godot --headless --path . res://tests/SentryCheck.tscn
 
 ```bash
 godot --headless --path . res://tests/StrikeCheck.tscn
+```
+
+工程师角色冒烟（属性、被动、3 台炮台、持续 +30%）：
+
+```bash
+godot --headless --path . res://tests/EngineerCheck.tscn
 ```
 
 暂停菜单截图（输出 `docs/pause.png`）：
@@ -473,7 +483,7 @@ scenes/Main.tscn          场地、玩家、HUD、飘字层
 scenes/SpawnMark.tscn     刷怪预警（红 × 闪烁）
 scenes/EnemyOrb.tscn      远程怪红色光球
 scripts/Profile.gd        自动加载：进度存档、音量总线、全屏设置
-scripts/data/Characters.gd 5 个角色的初始生命/废料/武器/属性修正
+scripts/data/Characters.gd 6 个角色的初始生命/废料/武器/属性修正
 scripts/data/Difficulties.gd 5 档难度的刷怪/伤害/收益倍率
 scripts/ui/Menu.gd        主菜单绘制与交互、角色/难度/武器选择、设置/进度/制作人名单面板
 scripts/Main.gd           波次、商店、升级、Boss、掉落、音频、怪物素材登记、顿帧/震屏/下一波预览

@@ -12,6 +12,7 @@ extends RefCounted
 ## passive：
 ##   ""                  无
 ##   "materials_damage"  每收集 25 废料 +1% 伤害（节俭者）
+##   "engineer"          炮台持续 +30%，最多同时 3 台（工程师）
 ##
 ## features 只用于界面上那几行说明，tone = good / bad / neutral。
 
@@ -109,6 +110,25 @@ const ALL: Array = [
 			{"tone": "good", "text": "+4 护甲"},
 			{"tone": "bad", "text": "-12% 移速"},
 			{"tone": "bad", "text": "-8% 攻速"},
+		],
+	},
+	{
+		"name": "工程师",
+		"tag": "工程",
+		"desc": "自己造炮台，让子弹替自己干活。",
+		"tex": "res://assets/game/sprites/Players/Player_6.png",
+		"hp": 110,
+		"materials": 25,
+		"weapon": "sentry",
+		"tier": 2,
+		"mods": {"armor": 1.0, "damage": -0.05},
+		"price_mult": 1.0,
+		"passive": "engineer",
+		"features": [
+			{"tone": "good", "text": "炮台持续 +30%"},
+			{"tone": "good", "text": "最多 3 台炮台"},
+			{"tone": "good", "text": "+1 护甲"},
+			{"tone": "bad", "text": "-5% 伤害 · 110 生命"},
 		],
 	},
 ]

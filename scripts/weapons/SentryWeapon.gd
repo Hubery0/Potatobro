@@ -1,6 +1,6 @@
 extends "res://scripts/weapons/Weapon.gd"
 
-## 哨戒炮：部署自动炮台，最多同时 2 台；炮台到时间会自动消失。
+## 哨戒炮：部署自动炮台，普通角色最多同时 2 台（工程师 3 台）；炮台到时间会自动消失。
 
 const SENTRY := preload("res://scenes/Sentry.tscn")
 
@@ -14,17 +14,26 @@ func _init() -> void:
 	base_interval = 4.5
 
 
+func _is_engineer() -> bool:
+	return is_instance_valid(player) and String(player.get("passive")) == "engineer"
+
+
+func _max_turrets() -> int:
+	return 3 if _is_engineer() else 2
+
+
 func _ready_to_fire() -> bool:
 	if not is_instance_valid(player) or not is_instance_valid(target):
 		return false
 	_turrets = _turrets.filter(func(t): return is_instance_valid(t))
-	return _turrets.size() < 2
+	return _turrets.size() < _max_turrets()
 
 
 func _attack() -> void:
 	var s: Node2D = SENTRY.instantiate()
 	s.damage = damage_value(false)
-	s.lifetime = 9.0 + float(tier)
+	var life_mult: float = 1.3 if _is_engineer() else 1.0
+	s.lifetime = (9.0 + float(tier)) * life_mult
 	# 初始 4 连发，升级同时增加连发数、缩短连发间隔与轮间隔
 	s.burst_count = 3 + tier
 	s.burst_interval = 0.09
