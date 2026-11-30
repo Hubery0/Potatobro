@@ -200,7 +200,16 @@ func _ready() -> void:
 	var chosen_weapon: String = String(Profile.selected_weapon)
 	if chosen_weapon != "" and mgr.WEAPON_SCRIPTS.has(chosen_weapon):
 		start_kind = chosen_weapon
-	mgr.add_weapon(start_kind, 4 if crazy_mode else int(char_def.tier))
+	if crazy_mode:
+		# 疯狂模式：所选武器 + 随机 5 把，直接 6 把 T4 满级
+		var crazy_pool: Array = mgr.TRASH_ORDER.duplicate()
+		crazy_pool.erase(start_kind)
+		crazy_pool.shuffle()
+		mgr.add_weapon(start_kind, 4)
+		for i in 5:
+			mgr.add_weapon(String(crazy_pool[i]), 4)
+	else:
+		mgr.add_weapon(start_kind, int(char_def.tier))
 	_start_wave()
 	if _debug_xp > 0:
 		_add_xp(_debug_xp)
@@ -230,13 +239,13 @@ func _apply_difficulty() -> void:
 	_difficulty = clampi(Profile.selected_difficulty, 0, Difficulties.count() - 1)
 	difficulty_def = Difficulties.get_def(_difficulty).duplicate(true)
 	if crazy_mode:
-		# 疯狂模式在所选难度上再抬一档，并给更多废料让玩家能靠升级硬顶
-		difficulty_def["enemy_hp"] = float(difficulty_def.get("enemy_hp", 1.0)) * 1.5
-		difficulty_def["enemy_dmg"] = float(difficulty_def.get("enemy_dmg", 1.0)) * 1.35
-		difficulty_def["enemy_speed"] = float(difficulty_def.get("enemy_speed", 1.0)) * 1.08
-		difficulty_def["spawn_rate"] = float(difficulty_def.get("spawn_rate", 1.0)) * 0.65
-		difficulty_def["reward"] = float(difficulty_def.get("reward", 1.0)) * 1.15
-		difficulty_def["boss_hp"] = float(difficulty_def.get("boss_hp", 1.0)) * 1.15
+		# 疯狂模式在所选难度上再抬一大档；6 把 T4 武器需要更硬的怪
+		difficulty_def["enemy_hp"] = float(difficulty_def.get("enemy_hp", 1.0)) * 2.4
+		difficulty_def["enemy_dmg"] = float(difficulty_def.get("enemy_dmg", 1.0)) * 1.6
+		difficulty_def["enemy_speed"] = float(difficulty_def.get("enemy_speed", 1.0)) * 1.1
+		difficulty_def["spawn_rate"] = float(difficulty_def.get("spawn_rate", 1.0)) * 0.5
+		difficulty_def["reward"] = float(difficulty_def.get("reward", 1.0)) * 1.25
+		difficulty_def["boss_hp"] = float(difficulty_def.get("boss_hp", 1.0)) * 1.6
 	if debug_trace:
 		print("[run] difficulty=", difficulty_def.get("level"), " ", difficulty_def.get("name"),
 			" crazy=", crazy_mode)
@@ -490,6 +499,13 @@ func _spawn_flash(pos: Vector2) -> void:
 	fx.global_position = pos
 
 
+## 疯狂模式的怪物移速随波数持续加快（闯关模式保持不变）。
+func _enemy_wave_speed(w: int) -> float:
+	if not crazy_mode:
+		return 1.0
+	return 1.0 + 0.03 * float(maxi(w - 1, 0))
+
+
 func _spawn_enemy(pos: Vector2) -> void:
 	var variant: Dictionary = _pick_variant()
 	var e: Node2D = ENEMY.instantiate()
@@ -500,7 +516,10 @@ func _spawn_enemy(pos: Vector2) -> void:
 	var hp: int = maxi(int(base_hp * float(variant.hp) * hp_mult), 1)
 	e.max_hp = hp
 	e.hp = hp
-	e.speed = minf(55.0 + float(wave) * 2.2, 95.0) * float(variant.speed) * speed_mult
+	var base_speed: float = 55.0 + float(wave) * (2.8 if crazy_mode else 2.2)
+	if not crazy_mode:
+		base_speed = minf(base_speed, 95.0)
+	e.speed = base_speed * float(variant.speed) * speed_mult * _enemy_wave_speed(wave)
 	e.contact_damage = int(round(float(mini(4 + int(float(wave) * 0.7), 15))
 		* float(variant.dmg) * dmg_mult))
 	var anim: Dictionary = variant.get("anim", {})
@@ -872,7 +891,7 @@ func _spawn_boss_now(pos: Vector2) -> void:
 	var wave_scale: float = 1.0
 	if crazy_mode and wave < MAX_WAVE:
 		# 5/10/15 波的 BOSS 血量逐级抬高，20 波回到完整血量
-		wave_scale = 0.28 + 0.12 * float(wave / 5 - 1)
+		wave_scale = 0.35 + 0.15 * float(wave / 5 - 1)
 	b.max_hp = int(round(float(BOSS_HP) * float(difficulty_def.get("boss_hp", 1.0)) * wave_scale))
 	b.hp = b.max_hp
 	b.arena_bounds = PLAY_BOUNDS

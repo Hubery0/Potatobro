@@ -963,7 +963,7 @@ func _draw_mode() -> void:
 	draw_rect(SCREEN_RECT, Color(0.02, 0.018, 0.016, 0.35))
 	_draw_menu_button(_mode_back, "← 返回", _mode_back.has_point(_mouse), 18)
 	_text(Vector2(0.0, 104.0), "选择模式", 38, C_CREAM, HORIZONTAL_ALIGNMENT_CENTER, SCREEN.x, 8)
-	_text(Vector2(0.0, 132.0), "闯关模式是完整玩法；疯狂模式全武器满级、只升属性，难度更高",
+	_text(Vector2(0.0, 132.0), "闯关模式是完整玩法；疯狂模式 6 把武器满级、只升属性，难度更高",
 		14, Color(1, 1, 1, 0.5), HORIZONTAL_ALIGNMENT_CENTER, SCREEN.x)
 
 	var defs: Array = [
@@ -977,8 +977,8 @@ func _draw_mode() -> void:
 		{
 			"name": "疯狂模式",
 			"tag": "挑战",
-			"desc": "全武器满级开局，只能靠升级堆属性。",
-			"lines": ["开局武器直接 T4（全武器满级）", "不再获得武器，只升级属性", "敌人更强 · 每 5 波一个 BOSS"],
+			"desc": "6 把武器满级开局，只能靠升级堆属性。",
+			"lines": ["开局 6 把 T4 武器（含所选）", "不再获得武器，只升级属性", "敌人更强 · 移速随波数加快 · 每 5 波 BOSS"],
 			"color": C_RED,
 		},
 	]
@@ -1048,7 +1048,7 @@ func _draw_character() -> void:
 	# ---- 右：难度 + 纪录 + 开始 ----
 	draw_style_box(_card_style, CHAR_INFO)
 	if Profile.game_mode == 1:
-		_text(Vector2(CHAR_INFO.position.x + 40.0, 172.0), "疯狂模式 · 全武器 T4", 13, C_RED,
+		_text(Vector2(CHAR_INFO.position.x + 40.0, 172.0), "疯狂模式 · 6 把 T4 武器", 13, C_RED,
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 2)
 	var diff: Dictionary = Difficulties.get_def(_difficulty)
 	_text(Vector2(CHAR_INFO.position.x + 40.0, 196.0), "难度", 26, C_CREAM,
@@ -1125,7 +1125,7 @@ func _draw_weapon() -> void:
 			Color(0.95, 0.92, 0.86, 0.9))
 	_text(Vector2(tx, 348.0), "特性  %s" % String(info.get("desc", "")), 14, Color(1, 1, 1, 0.6))
 	if Profile.game_mode == 1:
-		_text(Vector2(tx, 374.0), "疯狂模式：全武器满级，本局不再获得武器", 12, C_RED)
+		_text(Vector2(tx, 374.0), "疯狂模式：开局 6 把 T4 武器，本局不再获得武器", 12, C_RED)
 
 	for i in _weapon_tiles.size():
 		var r: Rect2 = _weapon_tiles[i]

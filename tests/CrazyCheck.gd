@@ -35,14 +35,30 @@ func _ready() -> void:
 	var mgr: Node = player.get_node("WeaponManager")
 	var weapons: Array = mgr.get_children()
 	var first: Node = weapons[0] if weapons.size() > 0 else null
-	print("[crazy] start kind=", first.get("kind") if first != null else "?", " tier=", first.get("tier") if first != null else -1)
+	print("[crazy] start kind=", first.get("kind") if first != null else "?", " tier=", first.get("tier") if first != null else -1,
+		" weapons=", weapons.size())
 	_check(bool(main.get("crazy_mode")), "主场景进入疯狂模式")
-	_check(first != null and int(first.get("tier")) == 4, "开局武器 T4")
+	_check(weapons.size() == 6, "开局 6 把武器")
+	var all_t4 := true
+	var kinds: Dictionary = {}
+	for w in weapons:
+		if int(w.get("tier")) != 4:
+			all_t4 = false
+		kinds[String(w.get("kind"))] = true
+	_check(all_t4, "6 把武器全部 T4")
+	_check(kinds.size() == 6, "6 把武器不重复")
+	_check(kinds.has("can"), "包含所选的武器")
 
 	var base_hp: float = float(Difficulties.get_def(Profile.selected_difficulty).get("enemy_hp", 1.0))
 	var hp_mult: float = float(main.get("difficulty_def").get("enemy_hp", 1.0))
 	print("[crazy] enemy hp mult base=", base_hp, " crazy=", hp_mult)
 	_check(hp_mult > base_hp + 0.1, "疯狂模式难度更高")
+
+	var s1: float = float(main.call("_enemy_wave_speed", 1))
+	var s10: float = float(main.call("_enemy_wave_speed", 10))
+	var s20: float = float(main.call("_enemy_wave_speed", 20))
+	print("[crazy] wave speed 1/10/20 = ", s1, " / ", s10, " / ", s20)
+	_check(s10 > s1 and s20 > s10, "怪物移速随波数加快")
 
 	for w in [5, 10, 15, 20]:
 		_check(bool(main.call("_is_boss_wave", w)), "第 %d 波是 BOSS 波" % w)
