@@ -43,6 +43,15 @@ func _ready() -> void:
 	_check(turret_seen, "炮台部署")
 	_check(ids.size() >= 4, "4 连发（实际 %d 发）" % ids.size())
 	_check(hp0 - hp1 >= 4 * 7, "子弹伤害提高（总共 %d）" % (hp0 - hp1))
+
+	if turret_seen:
+		var turret: Node2D = get_tree().get_nodes_in_group("sentry")[0]
+		var sprite: Sprite2D = turret.get_node_or_null("Sprite") as Sprite2D
+		var rot: float = sprite.rotation if sprite != null else 0.0
+		print("[sentry] rotation=", rot, " turret_z=", turret.z_index, " player_z=", player.z_index)
+		_check(absf(rot - PI * 0.25) < 0.25, "炮口转向右侧目标")
+		_check(turret.z_index < player.z_index, "玩家在炮台之上")
+
 	print("[sentry] ", "PASS" if _ok else "FAIL")
 	get_tree().quit(0 if _ok else 1)
 

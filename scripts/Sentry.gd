@@ -1,6 +1,7 @@
 extends Node2D
 
-## 哨戒炮：落地后自动锁定范围内的敌人并射击，到时间后消失。
+## 哨戒炮：落地后自动锁定范围内的敌人并旋转炮口，连发射击，到时间后消失。
+## 落地时有展开动画和地面阴影/底座圈，玩家可以从炮台上方走过去（炮台 z 比玩家低）。
 
 const PROJECTILE := preload("res://scenes/Projectile.tscn")
 const FX := preload("res://scenes/Fx.tscn")
@@ -21,12 +22,16 @@ var _shot_cd: float = 0.0
 var _sprite: Sprite2D = null
 var _base_scale: float = 0.34
 var _recoil: float = 0.0
+var _deploy_t: float = 0.0
+var _dust_done: bool = false
 
 
 func _ready() -> void:
 	add_to_group("sentry")
-	z_index = 3
+	# 比玩家（z=3）低，玩家和炮台重合时人在炮台上面
+	z_index = 2
 	_sprite = Sprite2D.new()
+	_sprite.name = "Sprite"
 	_sprite.texture = TEX
 	_sprite.scale = Vector2(_base_scale, _base_scale)
 	add_child(_sprite)
@@ -37,11 +42,26 @@ func _physics_process(delta: float) -> void:
 	if _age >= lifetime:
 		queue_free()
 		return
-	# 快消失时闪烁
+	if not _dust_done:
+		_dust_done = true
+		_spawn_dust()
+	_deploy_t += delta
+	var dk: float = clampf(_deploy_t / 0.28, 0.0, 1.0)
+	var grow: float = 0.55 + 0.45 * (1.0 - pow(1.0 - dk, 2.0))
+	_recoil = maxf(_recoil - delta * 8.0, 0.0)
+	_sprite.scale = Vector2(
+		_base_scale * grow * (1.0 - 0.06 * _recoil),
+		_base_scale * grow * (1.0 + 0.04 * _recoil))
 	if _age > lifetime - 1.5:
 		_sprite.modulate.a = 0.55 + 0.45 * sin(_age * 22.0)
-	_recoil = maxf(_recoil - delta * 8.0, 0.0)
-	_sprite.scale = Vector2(_base_scale * (1.0 - 0.06 * _recoil), _base_scale * (1.0 + 0.04 * _recoil))
+	else:
+		_sprite.modulate.a = minf(1.0, _deploy_t / 0.12)
+
+	# 炮口朝目标方向旋转（素材炮口朝右上，所以要补 45°）
+	var look := _nearest()
+	if look != null:
+		var want: float = (look.global_position - global_position).angle() + PI * 0.25
+		_sprite.rotation = rotate_toward(_sprite.rotation, want, 10.0 * delta)
 
 	_cd -= delta
 	if _burst_left > 0:
@@ -82,6 +102,10 @@ func _nearest() -> Node2D:
 
 func _fire(target: Node2D) -> void:
 	var dir: Vector2 = (target.global_position - global_position).normalized()
+	var parent := get_parent()
+	if parent == null:
+		return
+	var muzzle: Vector2 = global_position + Vector2(24.0, -34.0).rotated(_sprite.rotation)
 	var shot := PROJECTILE.instantiate() as Node2D
 	shot.direction = dir
 	shot.speed = 660.0
@@ -90,11 +114,8 @@ func _fire(target: Node2D) -> void:
 	shot.radius = 7.0
 	shot.lifetime = 1.2
 	shot.bounds = bounds
-	var parent := get_parent()
-	if parent == null:
-		return
 	parent.add_child(shot)
-	shot.global_position = global_position + dir * 26.0
+	shot.global_position = muzzle
 	_recoil = 1.0
 
 	var fx := FX.instantiate() as Node2D
@@ -104,4 +125,46 @@ func _fire(target: Node2D) -> void:
 	fx.line_width = 3.0
 	fx.duration = 0.12
 	parent.add_child(fx)
-	fx.global_position = shot.global_position
+	fx.global_position = muzzle
+
+
+## 落地时的灰尘圈，让炮台像“放”在地上而不是凭空出现。
+func _spawn_dust() -> void:
+	var parent := get_parent()
+	if parent == null:
+		return
+	for i in 2:
+		var fx := FX.instantiate() as Node2D
+		fx.mode = "ring"
+		fx.radius = 24.0 + 16.0 * float(i)
+		fx.color = Color(0.78, 0.72, 0.6, 0.55 - 0.18 * float(i))
+		fx.line_width = 3.0
+		fx.duration = 0.35 + 0.12 * float(i)
+		parent.add_child(fx)
+		fx.global_position = global_position + Vector2(0.0, 12.0)
+
+
+func _draw() -> void:
+	# 地面阴影 + 底座圈，衬出炮台的体积
+	var a: float = clampf(_deploy_t / 0.18, 0.0, 1.0)
+	draw_colored_polygon(_ellipse_points(Vector2(0.0, 17.0), 42.0, 14.0),
+		Color(0, 0, 0, 0.30 * a))
+	draw_polyline(_closed(_ellipse_points(Vector2(0.0, 16.0), 40.0, 13.0)),
+		Color(0.08, 0.07, 0.06, 0.35 * a), 2.0, true)
+
+
+func _ellipse_points(center: Vector2, rx: float, ry: float, count: int = 28) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for i in count:
+		var ang: float = TAU * float(i) / float(count)
+		pts.append(center + Vector2(cos(ang) * rx, sin(ang) * ry))
+	return pts
+
+
+func _closed(pts: PackedVector2Array) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for p in pts:
+		out.append(p)
+	if out.size() > 0:
+		out.append(out[0])
+	return out
