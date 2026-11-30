@@ -154,6 +154,7 @@ var _stat_rects: Array[Rect2] = []
 var _char_index: int = 0
 var _difficulty: int = 1
 var _weapon_index: int = 0
+var _crazy_picks: Array = []
 var _char_rects: Array[Rect2] = []
 var _diff_rects: Array[Rect2] = []
 var _weapon_tiles: Array[Rect2] = []
@@ -554,13 +555,22 @@ func _unhandled_input(event: InputEvent) -> void:
 			elif mode == "character" and index < Difficulties.count():
 				_set_difficulty(index)
 			elif mode == "weapon" and index < WEAPON_ORDER.size():
-				_set_weapon(index)
+				if Profile.game_mode == 1:
+					_toggle_crazy_weapon(index)
+				else:
+					_set_weapon(index)
 		KEY_0:
 			if mode == "weapon":
-				_set_weapon(9)
+				if Profile.game_mode == 1:
+					_toggle_crazy_weapon(9)
+				else:
+					_set_weapon(9)
 		KEY_MINUS:
 			if mode == "weapon":
-				_set_weapon(10)
+				if Profile.game_mode == 1:
+					_toggle_crazy_weapon(10)
+				else:
+					_set_weapon(10)
 		KEY_F11:
 			Profile.toggle_fullscreen()
 			Profile.save_profile()
@@ -637,6 +647,25 @@ func _enter_weapon() -> void:
 	_click()
 	mode = "weapon"
 	_weapon_index = _default_weapon_index()
+	if Profile.game_mode == 1 and _crazy_picks.is_empty():
+		for kind in Profile.crazy_weapons:
+			var k := String(kind)
+			if WEAPON_ORDER.has(k) and not _crazy_picks.has(k) and _crazy_picks.size() < 6:
+				_crazy_picks.append(k)
+		if not _crazy_picks.is_empty():
+			_weapon_index = maxi(WEAPON_ORDER.find(String(_crazy_picks[0])), 0)
+
+
+## 疯狂模式：点击武器格加入/移出自选的 6 把。
+func _toggle_crazy_weapon(index: int) -> void:
+	index = clampi(index, 0, WEAPON_ORDER.size() - 1)
+	var kind := String(WEAPON_ORDER[index])
+	if _crazy_picks.has(kind):
+		_crazy_picks.erase(kind)
+	elif _crazy_picks.size() < 6:
+		_crazy_picks.append(kind)
+	_weapon_index = index
+	_click()
 
 
 func _default_weapon_index() -> int:
@@ -651,10 +680,16 @@ func _default_weapon_index() -> int:
 
 ## 武器页按「开始」：记住角色、难度、开局武器，淡出进游戏。
 func _start_run() -> void:
+	if Profile.game_mode == 1 and _crazy_picks.size() != 6:
+		return
 	_click()
 	Profile.selected_character = _char_index
 	Profile.selected_difficulty = _difficulty
-	Profile.selected_weapon = String(WEAPON_ORDER[_weapon_index])
+	if Profile.game_mode == 1:
+		Profile.crazy_weapons = _crazy_picks.duplicate()
+		Profile.selected_weapon = String(_crazy_picks[0])
+	else:
+		Profile.selected_weapon = String(WEAPON_ORDER[_weapon_index])
 	Profile.save_profile()
 	_pending = "game"
 
@@ -728,10 +763,16 @@ func _on_press(pos: Vector2) -> void:
 			elif _char_back.has_point(pos):
 				_close_panel()
 		"weapon":
-			for i in _weapon_tiles.size():
-				if _weapon_tiles[i].has_point(pos):
-					_set_weapon(i)
-					return
+			if Profile.game_mode == 1:
+				for i in _weapon_tiles.size():
+					if _weapon_tiles[i].has_point(pos):
+						_toggle_crazy_weapon(i)
+						return
+			else:
+				for i in _weapon_tiles.size():
+					if _weapon_tiles[i].has_point(pos):
+						_set_weapon(i)
+						return
 			if _weapon_start.has_point(pos):
 				_start_run()
 			elif _weapon_back.has_point(pos):
@@ -978,7 +1019,7 @@ func _draw_mode() -> void:
 			"name": "疯狂模式",
 			"tag": "挑战",
 			"desc": "6 把武器满级开局，只能靠升级堆属性。",
-			"lines": ["开局 6 把 T4 武器（含所选）", "不再获得武器，只升级属性", "敌人更强 · 移速随波数加快 · 每 5 波 BOSS"],
+			"lines": ["武器页自选 6 把 T4", "不再获得武器，只升级属性", "敌人更强 · 移速随波数加快 · 每 5 波 BOSS"],
 			"color": C_RED,
 		},
 	]
@@ -1124,24 +1165,43 @@ func _draw_weapon() -> void:
 		_text(Vector2(tx, 316.0), "攻击间隔  %.2f 秒" % float(info.get("interval", 1.0)), 17,
 			Color(0.95, 0.92, 0.86, 0.9))
 	_text(Vector2(tx, 348.0), "特性  %s" % String(info.get("desc", "")), 14, Color(1, 1, 1, 0.6))
-	if Profile.game_mode == 1:
-		_text(Vector2(tx, 374.0), "疯狂模式：开局 6 把 T4 武器，本局不再获得武器", 12, C_RED)
+	var crazy := Profile.game_mode == 1
+	if crazy:
+		_text(Vector2(tx, 374.0), "疯狂模式：自选 6 把 T4 武器（%d/6），本局不再获得" % _crazy_picks.size(),
+			12, C_RED)
 
 	for i in _weapon_tiles.size():
 		var r: Rect2 = _weapon_tiles[i]
-		var chosen := i == _weapon_index
-		var style := _tile_sel_style if chosen else _diff_style
-		if not chosen and r.has_point(_mouse):
-			style = _diff_hover_style
+		var tile_kind := String(WEAPON_ORDER[i])
+		var focused := i == _weapon_index
+		var picked := crazy and _crazy_picks.has(tile_kind)
+		var style: StyleBoxFlat
+		if crazy:
+			style = _tile_sel_style if picked else _diff_style
+			if not picked and r.has_point(_mouse):
+				style = _diff_hover_style
+		else:
+			style = _tile_sel_style if focused else _diff_style
+			if not focused and r.has_point(_mouse):
+				style = _diff_hover_style
 		draw_style_box(style, r)
-		var tex: Texture2D = _weapon_icons.get(String(WEAPON_ORDER[i]))
+		if crazy and focused:
+			draw_rect(r.grow(3.0), C_ACCENT, false, 2.0)
+		var tex: Texture2D = _weapon_icons.get(tile_kind)
 		if tex != null:
 			draw_texture_rect(tex, Rect2(r.position + Vector2(12.0, 5.0), Vector2(46.0, 46.0)), false)
 		_text_in(Rect2(r.position.x, r.position.y + 50.0, r.size.x, 12.0),
-			String(_weapon_data[WEAPON_ORDER[i]].name), 9,
-			C_ACCENT if chosen else Color(1, 1, 1, 0.55))
+			String(_weapon_data[tile_kind].name), 9,
+			C_ACCENT if (picked if crazy else focused) else Color(1, 1, 1, 0.55))
+		if picked:
+			var n: int = _crazy_picks.find(tile_kind) + 1
+			draw_circle(r.position + Vector2(r.size.x - 12.0, 12.0), 9.0, C_ACCENT)
+			_text(Vector2(r.position.x + r.size.x - 21.0, r.position.y + 17.0), str(n), 11,
+				Color(0.14, 0.11, 0.08), HORIZONTAL_ALIGNMENT_CENTER, 18.0, 1)
 
-	_draw_menu_button(_weapon_start, "开始游戏", _weapon_start.has_point(_mouse), 26)
+	var full := (not crazy) or _crazy_picks.size() == 6
+	var start_label := "开始游戏" if full else "还需选 %d 把" % (6 - _crazy_picks.size())
+	_draw_menu_button(_weapon_start, start_label, _weapon_start.has_point(_mouse) and full, 26)
 
 
 func _tone_color(tone: String) -> Color:

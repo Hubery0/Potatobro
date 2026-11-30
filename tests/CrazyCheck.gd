@@ -26,8 +26,21 @@ func _ready() -> void:
 	menu.call("_enter_character_from_mode")
 	_check(int(Profile.game_mode) == 1, "选择疯狂模式")
 	_check(String(menu.get("mode")) == "character", "模式后进入角色选择")
+	menu.call("_enter_weapon")
+	menu.set("_crazy_picks", [])
+	for i in 6:
+		menu.call("_toggle_crazy_weapon", i)
+	var picks: Array = menu.get("_crazy_picks")
+	print("[crazy] self picks=", picks)
+	_check(picks.size() == 6, "武器页自选 6 把")
+	Profile.crazy_weapons = picks.duplicate()
 	menu.free()
 	await get_tree().process_frame
+
+	Profile.save_profile()
+	Profile.crazy_weapons = []
+	Profile.load_profile()
+	_check(Profile.crazy_weapons.size() == 6, "6 把自选写入/读回存档")
 
 	var main: Node2D = (load("res://scenes/Main.tscn") as PackedScene).instantiate() as Node2D
 	add_child(main)
@@ -47,7 +60,10 @@ func _ready() -> void:
 		kinds[String(w.get("kind"))] = true
 	_check(all_t4, "6 把武器全部 T4")
 	_check(kinds.size() == 6, "6 把武器不重复")
-	_check(kinds.has("can"), "包含所选的武器")
+	var expected: Dictionary = {}
+	for k in Profile.crazy_weapons:
+		expected[String(k)] = true
+	_check(kinds.size() == expected.size() and kinds == expected, "6 把就是自选的那 6 把")
 
 	var base_hp: float = float(Difficulties.get_def(Profile.selected_difficulty).get("enemy_hp", 1.0))
 	var hp_mult: float = float(main.get("difficulty_def").get("enemy_hp", 1.0))

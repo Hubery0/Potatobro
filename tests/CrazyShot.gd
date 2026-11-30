@@ -9,6 +9,7 @@ func _ready() -> void:
 	Profile.game_mode = 1
 	Profile.selected_character = 0
 	Profile.selected_weapon = "frostbow"
+	Profile.crazy_weapons = ["frostbow", "poison", "magnet", "boomerang", "shell", "daggers"]
 	var main: Node2D = (load("res://scenes/Main.tscn") as PackedScene).instantiate() as Node2D
 	add_child(main)
 	var player: Node2D = main.get("player")

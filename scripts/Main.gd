@@ -201,13 +201,26 @@ func _ready() -> void:
 	if chosen_weapon != "" and mgr.WEAPON_SCRIPTS.has(chosen_weapon):
 		start_kind = chosen_weapon
 	if crazy_mode:
-		# 疯狂模式：所选武器 + 随机 5 把，直接 6 把 T4 满级
-		var crazy_pool: Array = mgr.TRASH_ORDER.duplicate()
-		crazy_pool.erase(start_kind)
-		crazy_pool.shuffle()
-		mgr.add_weapon(start_kind, 4)
-		for i in 5:
-			mgr.add_weapon(String(crazy_pool[i]), 4)
+		# 疯狂模式：玩家自选的 6 把，全部 T4
+		var picks: Array = []
+		for k in Profile.crazy_weapons:
+			var kind := String(k)
+			if mgr.WEAPON_SCRIPTS.has(kind) and not picks.has(kind) and picks.size() < 6:
+				picks.append(kind)
+		if picks.size() < 6:
+			# 旧存档/直接调试：用所选武器 + 随机补满，保证 6 把
+			if not picks.has(start_kind):
+				picks.append(start_kind)
+			var pool: Array = mgr.TRASH_ORDER.duplicate()
+			pool.shuffle()
+			for k in pool:
+				if picks.size() >= 6:
+					break
+				var kind := String(k)
+				if not picks.has(kind):
+					picks.append(kind)
+		for k in picks.slice(0, 6):
+			mgr.add_weapon(String(k), 4)
 	else:
 		mgr.add_weapon(start_kind, int(char_def.tier))
 	_start_wave()
