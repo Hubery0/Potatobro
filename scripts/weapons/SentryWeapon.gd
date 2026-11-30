@@ -10,7 +10,7 @@ var _turrets: Array = []
 func _init() -> void:
 	kind = "sentry"
 	display_name = "哨戒炮"
-	base_damage = 5.0
+	base_damage = 7.0
 	base_interval = 4.5
 
 
@@ -25,7 +25,10 @@ func _attack() -> void:
 	var s: Node2D = SENTRY.instantiate()
 	s.damage = damage_value(false)
 	s.lifetime = 9.0 + float(tier)
-	s.fire_interval = maxf(0.32, 0.68 - 0.08 * float(tier))
+	# 初始 4 连发，升级同时增加连发数、缩短连发间隔与轮间隔
+	s.burst_count = 3 + tier
+	s.burst_interval = 0.09
+	s.fire_interval = maxf(0.85, 1.75 - 0.16 * float(tier))
 	s.range = 230.0 + 12.0 * float(tier)
 	_world().add_child(s)
 	var dir: Vector2 = _aim()

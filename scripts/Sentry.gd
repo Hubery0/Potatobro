@@ -6,14 +6,18 @@ const PROJECTILE := preload("res://scenes/Projectile.tscn")
 const FX := preload("res://scenes/Fx.tscn")
 const TEX := preload("res://assets/game/sprites/Fx/SentryTurret.png")
 
-var damage: int = 5
+var damage: int = 7
 var lifetime: float = 9.0
-var fire_interval: float = 0.6
+var fire_interval: float = 1.5
+var burst_count: int = 4
+var burst_interval: float = 0.09
 var range: float = 250.0
 var bounds: Rect2 = Rect2(20.0, 20.0, 1560.0, 860.0)
 
 var _age: float = 0.0
-var _cd: float = 0.25
+var _cd: float = 0.2
+var _burst_left: int = 0
+var _shot_cd: float = 0.0
 var _sprite: Sprite2D = null
 var _base_scale: float = 0.34
 var _recoil: float = 0.0
@@ -40,13 +44,27 @@ func _physics_process(delta: float) -> void:
 	_sprite.scale = Vector2(_base_scale * (1.0 - 0.06 * _recoil), _base_scale * (1.0 + 0.04 * _recoil))
 
 	_cd -= delta
+	if _burst_left > 0:
+		# 连发中：每隔 burst_interval 打一发
+		_shot_cd -= delta
+		if _shot_cd > 0.0:
+			return
+		var burst_target := _nearest()
+		if burst_target == null:
+			_burst_left = 0
+			_cd = fire_interval
+			return
+		_fire(burst_target)
+		_burst_left -= 1
+		_shot_cd = burst_interval
+		if _burst_left <= 0:
+			_cd = fire_interval
+		return
 	if _cd > 0.0:
 		return
-	var target := _nearest()
-	if target == null:
-		return
-	_cd = fire_interval
-	_fire(target)
+	# 开始新一轮连发
+	_burst_left = maxi(burst_count, 1)
+	_shot_cd = 0.0
 
 
 func _nearest() -> Node2D:
@@ -66,10 +84,10 @@ func _fire(target: Node2D) -> void:
 	var dir: Vector2 = (target.global_position - global_position).normalized()
 	var shot := PROJECTILE.instantiate() as Node2D
 	shot.direction = dir
-	shot.speed = 620.0
+	shot.speed = 660.0
 	shot.damage = damage
-	shot.kind = "can"
-	shot.radius = 6.0
+	shot.kind = "sentry"
+	shot.radius = 7.0
 	shot.lifetime = 1.2
 	shot.bounds = bounds
 	var parent := get_parent()

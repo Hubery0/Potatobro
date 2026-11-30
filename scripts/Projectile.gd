@@ -12,6 +12,7 @@ const PROJ_ART: Dictionary = {
 	"boomerang": {"tex": "res://assets/game/sprites/Weapons/Range/WeaponBoomerang.png", "scale": 0.2},
 	"ice": {"tex": "res://assets/game/sprites/Projectiles/Projectile_ice.png", "scale": 0.32},
 	"poisonbottle": {"tex": "res://assets/game/sprites/Projectiles/PoisonBottle.png", "scale": 0.6},
+	"sentry": {"tex": "res://assets/game/sprites/Projectiles/SentryBullet.png", "scale": 0.3},
 }
 
 @export var damage: int = 6
@@ -56,6 +57,8 @@ func _ready() -> void:
 	rotation = direction.angle()
 	if kind == "boomerang":
 		add_to_group("boomerang_proj")
+	if kind == "sentry":
+		add_to_group("sentry_bullet")
 	if PROJ_ART.has(kind):
 		var art: Dictionary = PROJ_ART[kind]
 		_sprite = Sprite2D.new()

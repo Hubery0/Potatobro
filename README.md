@@ -128,6 +128,8 @@ T3 起一次两箭、T4 三箭，箭矢可以穿透 2 个目标；升级同时�
 - **双持匕首**：0.26 秒一次的双刺，范围 96px、±20°，额外 +12% 暴击率。
 - **毒液瓶**：投掷毒瓶，落地生成毒池（半径约 90，持续 3 秒），每 0.5 秒跳绿色毒伤并轻微减速。
 - **哨戒炮**：部署自动炮台（最多同时 2 台，持续约 9–13 秒），炮台会自动锁定并射击范围内的敌人。
+  子弹换成新的灰色炮弹；基础伤害 7，**初始 4 连发**（T2 5、T3 6、T4 7 连发），连发间隔 0.09 秒，
+  每轮之间 1.59→1.11 秒，升级同时提升伤害、连发数和射速。
 
 ![新武器](docs/weapons_new.png)
 
@@ -353,6 +355,12 @@ godot --headless --path . res://tests/NewWeaponsCheck.tscn
 
 ```bash
 godot --headless --path . res://tests/FlameRangeCheck.tscn
+```
+
+哨戒炮冒烟（4 连发、子弹伤害、射速）：
+
+```bash
+godot --headless --path . res://tests/SentryCheck.tscn
 ```
 
 暂停菜单截图（输出 `docs/pause.png`）：
