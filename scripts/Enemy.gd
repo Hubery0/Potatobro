@@ -236,7 +236,7 @@ func _touch_player() -> void:
 			return
 
 
-func take_damage(amount: int, crit: bool = false, burn: bool = false) -> void:
+func take_damage(amount: int, crit: bool = false, burn: bool = false, poison: bool = false) -> void:
 	if hp <= 0:
 		return
 	# 冻结目标受到额外伤害，方便近战/回旋镖补刀
@@ -250,6 +250,8 @@ func take_damage(amount: int, crit: bool = false, burn: bool = false) -> void:
 	var popup := get_tree().get_first_node_in_group("damage_popup")
 	if burn and popup != null and popup.has_method("pop_burn"):
 		popup.call("pop_burn", global_position + Vector2(0.0, -26.0), amount)
+	elif poison and popup != null and popup.has_method("pop_poison"):
+		popup.call("pop_poison", global_position + Vector2(0.0, -26.0), amount)
 	elif popup != null and popup.has_method("pop_damage"):
 		popup.call("pop_damage", global_position + Vector2(0.0, -26.0), amount, crit)
 	if crit or hp <= 0:
@@ -283,6 +285,13 @@ func apply_frost(stacks: int, freeze_time: float = 1.2) -> void:
 
 func apply_knockback(impulse: Vector2) -> void:
 	_knockback += impulse
+
+
+## 被引力场拉向中心：每帧把击退速度设成朝向中心，形成持续吸附。
+func pull_toward(center: Vector2, strength: float) -> void:
+	var to := center - global_position
+	if to.length() > 6.0:
+		_knockback = to.normalized() * strength
 
 
 ## 点燃：每 0.5 秒跳一次伤害，重复命中会刷新时间并取更高的每跳伤害。

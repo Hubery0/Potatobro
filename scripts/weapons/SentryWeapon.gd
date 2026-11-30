@@ -1,0 +1,42 @@
+extends "res://scripts/weapons/Weapon.gd"
+
+## 哨戒炮：部署自动炮台，最多同时 2 台；炮台到时间会自动消失。
+
+const SENTRY := preload("res://scenes/Sentry.tscn")
+
+var _turrets: Array = []
+
+
+func _init() -> void:
+	kind = "sentry"
+	display_name = "哨戒炮"
+	base_damage = 5.0
+	base_interval = 4.5
+
+
+func _ready_to_fire() -> bool:
+	if not is_instance_valid(player) or not is_instance_valid(target):
+		return false
+	_turrets = _turrets.filter(func(t): return is_instance_valid(t))
+	return _turrets.size() < 2
+
+
+func _attack() -> void:
+	var s: Node2D = SENTRY.instantiate()
+	s.damage = damage_value(false)
+	s.lifetime = 9.0 + float(tier)
+	s.fire_interval = maxf(0.32, 0.68 - 0.08 * float(tier))
+	s.range = 230.0 + 12.0 * float(tier)
+	_world().add_child(s)
+	var dir: Vector2 = _aim()
+	var pos: Vector2 = player.global_position + dir * 34.0
+	var b: Rect2 = player.arena_bounds.grow(-30.0)
+	pos.x = clampf(pos.x, b.position.x, b.end.x)
+	pos.y = clampf(pos.y, b.position.y, b.end.y)
+	s.global_position = pos
+	_turrets.append(s)
+
+
+func _draw_icon(s: float) -> void:
+	draw_rect(Rect2(-6.0 * s, -3.0 * s, 10.0 * s, 6.0 * s), Color(0.55, 0.55, 0.6))
+	draw_circle(Vector2(5.0 * s, 0.0), 2.0 * s, Color(0.9, 0.3, 0.25))

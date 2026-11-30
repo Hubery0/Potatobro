@@ -14,9 +14,14 @@ const WEAPON_SCRIPTS: Dictionary = {
 	"boomerang": preload("res://scripts/weapons/BoomerangWeapon.gd"),
 	"frostbow": preload("res://scripts/weapons/FrostCrossbowWeapon.gd"),
 	"flame": preload("res://scripts/weapons/FlameWeapon.gd"),
+	"magnet": preload("res://scripts/weapons/MagnetWeapon.gd"),
+	"gauntlet": preload("res://scripts/weapons/GauntletWeapon.gd"),
+	"daggers": preload("res://scripts/weapons/DaggersWeapon.gd"),
+	"poison": preload("res://scripts/weapons/PoisonWeapon.gd"),
+	"sentry": preload("res://scripts/weapons/SentryWeapon.gd"),
 }
 
-const TRASH_ORDER := ["can", "bottle", "bone", "fork", "net", "battery", "tire", "shell", "boomerang", "frostbow", "flame"]
+const TRASH_ORDER := ["can", "bottle", "bone", "fork", "net", "battery", "tire", "shell", "boomerang", "frostbow", "flame", "magnet", "gauntlet", "daggers", "poison", "sentry"]
 
 var TRASH_INFO: Dictionary = {
 	"can": {"name": "手枪", "color": Color(0.42, 0.68, 0.95)},
@@ -30,6 +35,11 @@ var TRASH_INFO: Dictionary = {
 	"boomerang": {"name": "回旋镖", "color": Color(0.78, 0.8, 0.84)},
 	"frostbow": {"name": "冰霜弩", "color": Color(0.55, 0.8, 1.0)},
 	"flame": {"name": "火焰喷射器", "color": Color(1.0, 0.55, 0.2)},
+	"magnet": {"name": "磁力枪", "color": Color(0.7, 0.55, 1.0)},
+	"gauntlet": {"name": "格斗拳套", "color": Color(0.75, 0.3, 0.25)},
+	"daggers": {"name": "双持匕首", "color": Color(0.8, 0.85, 0.9)},
+	"poison": {"name": "毒液瓶", "color": Color(0.4, 0.85, 0.35)},
+	"sentry": {"name": "哨戒炮", "color": Color(0.6, 0.62, 0.68)},
 }
 
 var WEAPON_ART: Dictionary = {
@@ -76,6 +86,26 @@ var WEAPON_ART: Dictionary = {
 	"flame": {
 		"held": "res://assets/game/sprites/Weapons/Range/Weapon_flamethrower.png",
 		"icon": "res://assets/game/sprites/Weapons/Icons/weapon_flamethrower_icon.png",
+	},
+	"magnet": {
+		"held": "res://assets/game/sprites/Weapons/Range/Weapon_magnetgun.png",
+		"icon": "res://assets/game/sprites/Weapons/Icons/weapon_magnetgun_icon.png",
+	},
+	"gauntlet": {
+		"held": "res://assets/game/sprites/Weapons/Melee/Weapon_gauntlet.png",
+		"icon": "res://assets/game/sprites/Weapons/Icons/weapon_gauntlet_icon.png",
+	},
+	"daggers": {
+		"held": "res://assets/game/sprites/Weapons/Melee/Weapon_daggers.png",
+		"icon": "res://assets/game/sprites/Weapons/Icons/weapon_daggers_icon.png",
+	},
+	"poison": {
+		"held": "res://assets/game/sprites/Weapons/Range/Weapon_poisonbottle.png",
+		"icon": "res://assets/game/sprites/Weapons/Icons/weapon_poisonbottle_icon.png",
+	},
+	"sentry": {
+		"held": "res://assets/game/sprites/Weapons/Range/Weapon_sentry.png",
+		"icon": "res://assets/game/sprites/Weapons/Icons/weapon_sentry_icon.png",
 	},
 }
 

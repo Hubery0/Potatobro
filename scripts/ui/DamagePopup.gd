@@ -16,6 +16,7 @@ const COLOR_NORMAL := Color(1.0, 0.98, 0.94)
 const COLOR_CRIT := Color(1.0, 0.27, 0.2)
 const COLOR_GOLD := Color(1.0, 0.84, 0.3)
 const COLOR_BURN := Color(1.0, 0.55, 0.16)
+const COLOR_POISON := Color(0.5, 1.0, 0.42)
 
 var _items: Array = []
 var _font: Font
@@ -54,6 +55,11 @@ func pop_gold(pos: Vector2, amount: int) -> void:
 ## 燃烧跳伤：橙色小字，和普通伤害区分开。
 func pop_burn(pos: Vector2, amount: int) -> void:
 	_push(pos + Vector2(randf_range(-5.0, 5.0), 0.0), str(maxi(amount, 0)), COLOR_BURN, 16, false)
+
+
+## 毒池跳伤：绿色小字。
+func pop_poison(pos: Vector2, amount: int) -> void:
+	_push(pos + Vector2(randf_range(-5.0, 5.0), 0.0), str(maxi(amount, 0)), COLOR_POISON, 16, false)
 
 
 func _push(pos: Vector2, text: String, color: Color, font_size: int, crit: bool) -> void:

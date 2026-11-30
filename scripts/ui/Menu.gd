@@ -18,7 +18,7 @@ const WeaponManagerScript := preload("res://scripts/WeaponManager.gd")
 const WeaponScript := preload("res://scripts/weapons/Weapon.gd")
 
 ## 开局武器列表（顺序即界面顺序）与说明。
-const WEAPON_ORDER: Array = ["can", "bottle", "bone", "fork", "net", "battery", "tire", "shell", "boomerang", "frostbow", "flame"]
+const WEAPON_ORDER: Array = ["can", "bottle", "bone", "fork", "net", "battery", "tire", "shell", "boomerang", "frostbow", "flame", "magnet", "gauntlet", "daggers", "poison", "sentry"]
 const WEAPON_MELEE: Array = ["bone", "fork", "net", "tire", "shell"]
 ## 钉锤走的是每 0.6 秒一圈的判定，base_interval 是占位值，界面上单独显示。
 const WEAPON_INTERVAL_OVERRIDE: Dictionary = {"shell": 0.6}
@@ -34,6 +34,11 @@ const WEAPON_DESC: Dictionary = {
 	"boomerang": "去程/回程都带伤害，空中高速旋转",
 	"frostbow": "命中减速，叠满冻结，冻结目标受额外伤害",
 	"flame": "短距锥形火焰，命中点燃",
+	"magnet": "发射引力球，把怪吸到一起",
+	"gauntlet": "贴脸快速连拳，附带击退",
+	"daggers": "极快短刺，暴击率更高",
+	"poison": "投掷毒瓶，留下持续伤害毒池",
+	"sentry": "部署自动炮台，最多同时 2 台",
 }
 
 const TITLE_MAIN := "马铃薯"
@@ -374,13 +379,19 @@ func _layout() -> void:
 	_weapon_back = Rect2(48.0, 30.0, 150.0, 46.0)
 	_weapon_tiles.clear()
 	var weapon_count: int = WEAPON_ORDER.size()
-	var tile_size: float = 88.0
-	var tile_gap: float = 12.0
-	var row_total: float = tile_size * float(weapon_count) + tile_gap * float(weapon_count - 1)
+	var cols: int = 8
+	var tile_size: float = 70.0
+	var tile_gap: float = 10.0
+	var row_total: float = tile_size * float(cols) + tile_gap * float(cols - 1)
 	var row_x: float = (SCREEN.x - row_total) * 0.5
 	for i in weapon_count:
-		_weapon_tiles.append(Rect2(row_x + float(i) * (tile_size + tile_gap), 430.0, tile_size, tile_size))
-	_weapon_start = Rect2(SCREEN.x * 0.5 - 100.0, 580.0, 200.0, 56.0)
+		var col: int = i % cols
+		var row: int = i / cols
+		_weapon_tiles.append(Rect2(
+			row_x + float(col) * (tile_size + tile_gap),
+			414.0 + float(row) * 82.0,
+			tile_size, tile_size))
+	_weapon_start = Rect2(SCREEN.x * 0.5 - 100.0, 584.0, 200.0, 52.0)
 
 
 ## 生成洞窟岩壁的内边缘（固定随机种子，每次打开菜单形状一致）。
@@ -1006,9 +1017,10 @@ func _draw_weapon() -> void:
 		draw_style_box(style, r)
 		var tex: Texture2D = _weapon_icons.get(String(WEAPON_ORDER[i]))
 		if tex != null:
-			draw_texture_rect(tex, Rect2(r.position + Vector2(14.0, 14.0), Vector2(60.0, 60.0)), false)
-		_text(Vector2(r.position.x, r.end.y + 20.0), String(_weapon_data[WEAPON_ORDER[i]].name), 11,
-			C_ACCENT if chosen else Color(1, 1, 1, 0.5), HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
+			draw_texture_rect(tex, Rect2(r.position + Vector2(12.0, 5.0), Vector2(46.0, 46.0)), false)
+		_text_in(Rect2(r.position.x, r.position.y + 50.0, r.size.x, 12.0),
+			String(_weapon_data[WEAPON_ORDER[i]].name), 9,
+			C_ACCENT if chosen else Color(1, 1, 1, 0.55))
 
 	_draw_menu_button(_weapon_start, "开始游戏", _weapon_start.has_point(_mouse), 26)
 

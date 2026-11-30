@@ -1,6 +1,7 @@
 extends Area2D
 
 const FX := preload("res://scenes/Fx.tscn")
+const POISON_POOL := preload("res://scenes/PoisonPool.tscn")
 
 const PROJ_ART: Dictionary = {
 	"can": {"tex": "res://assets/game/sprites/Projectiles/Projectile_1.png", "scale": 0.32},
@@ -10,6 +11,7 @@ const PROJ_ART: Dictionary = {
 	"shard": {"tex": "res://assets/game/sprites/Projectiles/Projectile_5.png", "scale": 0.32},
 	"boomerang": {"tex": "res://assets/game/sprites/Weapons/Range/WeaponBoomerang.png", "scale": 0.2},
 	"ice": {"tex": "res://assets/game/sprites/Projectiles/Projectile_ice.png", "scale": 0.32},
+	"poisonbottle": {"tex": "res://assets/game/sprites/Projectiles/PoisonBottle.png", "scale": 0.6},
 }
 
 @export var damage: int = 6
@@ -33,12 +35,16 @@ const PROJ_ART: Dictionary = {
 @export var slow_duration: float = 0.0
 @export var frost: int = 0
 @export var freeze_duration: float = 1.2
+@export var pool_radius: float = 0.0
+@export var pool_damage: int = 0
+@export var pool_duration: float = 3.0
 
 var _age: float = 0.0
 var _returning: bool = false
 var _dead: bool = false
 var _hit_ids: Dictionary = {}
 var _sprite: Sprite2D = null
+var _pool_spawned: bool = false
 
 
 func _ready() -> void:
@@ -158,7 +164,24 @@ func _finish() -> void:
 	_dead = true
 	if explode_radius > 0.0:
 		_explode()
+	if pool_radius > 0.0 and not _pool_spawned:
+		_spawn_pool()
 	queue_free()
+
+
+func _spawn_pool() -> void:
+	if not is_inside_tree():
+		return
+	var parent := get_parent()
+	if parent == null:
+		return
+	_pool_spawned = true
+	var pool: Node2D = POISON_POOL.instantiate()
+	pool.radius = pool_radius
+	pool.damage = pool_damage
+	pool.duration = pool_duration
+	parent.add_child(pool)
+	pool.global_position = global_position
 
 
 func _explode() -> void:
