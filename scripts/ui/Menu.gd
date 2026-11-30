@@ -165,6 +165,11 @@ var _weapon_back := Rect2()
 var _weapon_start := Rect2()
 var _char_textures: Dictionary = {}
 
+var _mode_index: int = 0
+var _mode_cards: Array[Rect2] = []
+var _mode_start := Rect2()
+var _mode_back := Rect2()
+
 var _rock_top := PackedVector2Array()
 var _rock_bottom := PackedVector2Array()
 var _rock_left := PackedVector2Array()
@@ -360,6 +365,13 @@ func _layout() -> void:
 
 	_credits_back = Rect2(SCREEN.x * 0.5 - 100.0, 480.0, 200.0, 48.0)
 
+	_mode_back = Rect2(48.0, 30.0, 150.0, 46.0)
+	_mode_cards = [
+		Rect2(140.0, 180.0, 480.0, 330.0),
+		Rect2(660.0, 180.0, 480.0, 330.0),
+	]
+	_mode_start = Rect2(SCREEN.x * 0.5 - 120.0, 558.0, 240.0, 56.0)
+
 	_char_back = Rect2(48.0, 30.0, 150.0, 46.0)
 	_char_start = Rect2(CHAR_INFO.position.x + 82.0, CHAR_INFO.position.y + 236.0, 300.0, 58.0)
 	_char_rects.clear()
@@ -536,7 +548,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			_activate()
 		KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9:
 			var index := int(key.keycode) - int(KEY_1)
-			if mode == "character" and index < Difficulties.count():
+			if mode == "mode" and index < 2:
+				_mode_index = index
+				_click()
+			elif mode == "character" and index < Difficulties.count():
 				_set_difficulty(index)
 			elif mode == "weapon" and index < WEAPON_ORDER.size():
 				_set_weapon(index)
@@ -552,6 +567,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _move_selection(dir: int) -> void:
+	if mode == "mode":
+		_mode_index = wrapi(_mode_index + dir, 0, 2)
+		_click()
+		return
 	if mode == "character":
 		_char_index = wrapi(_char_index + dir, 0, Characters.count())
 		return
@@ -564,6 +583,9 @@ func _move_selection(dir: int) -> void:
 
 
 func _activate() -> void:
+	if mode == "mode":
+		_enter_character_from_mode()
+		return
 	if mode == "character":
 		_enter_weapon()
 		return
@@ -583,9 +605,7 @@ func _press_item(index: int) -> void:
 	_reset_confirm = false
 	match index:
 		0:
-			mode = "character"
-			_char_index = clampi(Profile.selected_character, 0, Characters.count() - 1)
-			_difficulty = clampi(Profile.selected_difficulty, 0, Difficulties.count() - 1)
+			_enter_mode()
 		1:
 			mode = "settings"
 		2:
@@ -594,6 +614,22 @@ func _press_item(index: int) -> void:
 			_pending = "quit"
 		4:
 			mode = "credits"
+
+
+## 主菜单「开始游戏」：先选模式，再选角色/武器。
+func _enter_mode() -> void:
+	_click()
+	mode = "mode"
+	_mode_index = clampi(int(Profile.game_mode), 0, 1)
+
+
+func _enter_character_from_mode() -> void:
+	_click()
+	Profile.game_mode = _mode_index
+	Profile.save_profile()
+	mode = "character"
+	_char_index = clampi(Profile.selected_character, 0, Characters.count() - 1)
+	_difficulty = clampi(Profile.selected_difficulty, 0, Difficulties.count() - 1)
 
 
 ## 角色页「下一步」：带着角色和难度进入武器选择。
@@ -639,10 +675,14 @@ func _set_weapon(index: int) -> void:
 	_click()
 
 
-## Esc / 返回：武器页回角色页，其它面板回主菜单。
+## Esc / 返回：武器页回角色页，角色页回模式页，其它面板回主菜单。
 func _back() -> void:
 	if mode == "weapon":
 		mode = "character"
+		_click()
+		return
+	if mode == "character":
+		mode = "mode"
 		_click()
 		return
 	_close_panel()
@@ -662,6 +702,16 @@ func _on_press(pos: Vector2) -> void:
 			if hit >= 0:
 				_sel = hit
 				_press_item(hit)
+		"mode":
+			for i in _mode_cards.size():
+				if _mode_cards[i].has_point(pos):
+					_mode_index = i
+					_click()
+					return
+			if _mode_start.has_point(pos):
+				_enter_character_from_mode()
+			elif _mode_back.has_point(pos):
+				_back()
 		"character":
 			for i in _diff_rects.size():
 				if _diff_rects[i].has_point(pos):
@@ -736,12 +786,14 @@ func _set_volume_from_x(x: float) -> void:
 
 func _draw() -> void:
 	_draw_background()
-	if mode != "character" and mode != "weapon":
+	if mode != "character" and mode != "weapon" and mode != "mode":
 		_draw_title()
 		_draw_hero()
 	match mode:
 		"main":
 			_draw_main_buttons()
+		"mode":
+			_draw_mode()
 		"character":
 			_draw_character()
 		"weapon":
@@ -906,6 +958,61 @@ func _draw_main_buttons() -> void:
 			Vector2(_credits_rect.end.x, _credits_rect.end.y - 2.0), C_ACCENT, 1.5)
 
 
+## 模式选择：闯关（完整玩法）/ 疯狂（全武器满级、只升属性、每 5 波 BOSS）。
+func _draw_mode() -> void:
+	draw_rect(SCREEN_RECT, Color(0.02, 0.018, 0.016, 0.35))
+	_draw_menu_button(_mode_back, "← 返回", _mode_back.has_point(_mouse), 18)
+	_text(Vector2(0.0, 104.0), "选择模式", 38, C_CREAM, HORIZONTAL_ALIGNMENT_CENTER, SCREEN.x, 8)
+	_text(Vector2(0.0, 132.0), "闯关模式是完整玩法；疯狂模式全武器满级、只升属性，难度更高",
+		14, Color(1, 1, 1, 0.5), HORIZONTAL_ALIGNMENT_CENTER, SCREEN.x)
+
+	var defs: Array = [
+		{
+			"name": "闯关模式",
+			"tag": "完整玩法",
+			"desc": "按波次推进，边打边捡武器、合成升级。",
+			"lines": ["武器 / 道具 / 商店成长", "20 波 · 最终 BOSS", "适合第一次下矿"],
+			"color": C_ACCENT,
+		},
+		{
+			"name": "疯狂模式",
+			"tag": "挑战",
+			"desc": "全武器满级开局，只能靠升级堆属性。",
+			"lines": ["开局武器直接 T4（全武器满级）", "不再获得武器，只升级属性", "敌人更强 · 每 5 波一个 BOSS"],
+			"color": C_RED,
+		},
+	]
+	for i in defs.size():
+		var r: Rect2 = _mode_cards[i]
+		var chosen := i == _mode_index
+		var style := _tile_sel_style if chosen else _card_style
+		if not chosen and r.has_point(_mouse):
+			style = _diff_hover_style
+		draw_style_box(style, r.grow(3.0) if chosen else r)
+		var d: Dictionary = defs[i]
+		var accent: Color = d.color
+		_text(Vector2(r.end.x - 100.0, r.position.y + 74.0), "0%d" % (i + 1), 46,
+			Color(1, 1, 1, 0.07), HORIZONTAL_ALIGNMENT_LEFT, -1, 4)
+		_text(Vector2(r.position.x + 36.0, r.position.y + 64.0), String(d.name), 34, C_CREAM,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 6)
+		_text(Vector2(r.position.x + 36.0, r.position.y + 96.0), String(d.tag), 15, accent,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 2)
+		_text(Vector2(r.position.x + 36.0, r.position.y + 130.0), String(d.desc), 14,
+			Color(1, 1, 1, 0.55))
+		var yy: float = r.position.y + 184.0
+		for line in d.lines:
+			draw_circle(Vector2(r.position.x + 42.0, yy - 5.0), 4.0, accent)
+			_text(Vector2(r.position.x + 58.0, yy), String(line), 15,
+				Color(0.95, 0.92, 0.86, 0.9))
+			yy += 36.0
+		if chosen:
+			_text(Vector2(r.position.x, r.end.y - 22.0), "已选择", 13, accent,
+				HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 2)
+
+	var label := "进入 " + ("疯狂模式" if _mode_index == 1 else "闯关模式")
+	_draw_menu_button(_mode_start, label, _mode_start.has_point(_mouse), 24)
+
+
 ## 角色选择：左边角色详情卡、右边纪录 + 开始按钮、底部一排角色格。
 func _draw_character() -> void:
 	draw_rect(SCREEN_RECT, Color(0.02, 0.018, 0.016, 0.28))
@@ -940,6 +1047,9 @@ func _draw_character() -> void:
 
 	# ---- 右：难度 + 纪录 + 开始 ----
 	draw_style_box(_card_style, CHAR_INFO)
+	if Profile.game_mode == 1:
+		_text(Vector2(CHAR_INFO.position.x + 40.0, 172.0), "疯狂模式 · 全武器 T4", 13, C_RED,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 2)
 	var diff: Dictionary = Difficulties.get_def(_difficulty)
 	_text(Vector2(CHAR_INFO.position.x + 40.0, 196.0), "难度", 26, C_CREAM,
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 6)
@@ -983,9 +1093,10 @@ func _draw_weapon() -> void:
 	_text(Vector2(0.0, 104.0), "武器选择", 38, C_CREAM, HORIZONTAL_ALIGNMENT_CENTER, SCREEN.x, 8)
 	var char_def: Dictionary = Characters.get_def(_char_index)
 	var diff: Dictionary = Difficulties.get_def(_difficulty)
-	var tier: int = int(char_def.get("tier", 2))
+	var tier: int = 4 if Profile.game_mode == 1 else int(char_def.get("tier", 2))
+	var mode_tag: String = " · 疯狂模式" if Profile.game_mode == 1 else ""
 	_text(Vector2(0.0, 130.0),
-		"%s · 难度 %d %s · 开局 Tier %d" % [String(char_def.name), int(diff.level), String(diff.name), tier],
+		"%s · 难度 %d %s · 开局 Tier %d%s" % [String(char_def.name), int(diff.level), String(diff.name), tier, mode_tag],
 		14, Color(1, 1, 1, 0.5), HORIZONTAL_ALIGNMENT_CENTER, SCREEN.x)
 
 	var kind: String = String(WEAPON_ORDER[_weapon_index])
@@ -1013,6 +1124,8 @@ func _draw_weapon() -> void:
 		_text(Vector2(tx, 316.0), "攻击间隔  %.2f 秒" % float(info.get("interval", 1.0)), 17,
 			Color(0.95, 0.92, 0.86, 0.9))
 	_text(Vector2(tx, 348.0), "特性  %s" % String(info.get("desc", "")), 14, Color(1, 1, 1, 0.6))
+	if Profile.game_mode == 1:
+		_text(Vector2(tx, 374.0), "疯狂模式：全武器满级，本局不再获得武器", 12, C_RED)
 
 	for i in _weapon_tiles.size():
 		var r: Rect2 = _weapon_tiles[i]

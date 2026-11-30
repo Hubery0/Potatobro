@@ -8,6 +8,7 @@ var main: Node2D
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	Profile.manual_aim = false
+	Profile.game_mode = 0
 	Profile.selected_character = 0
 	Profile.selected_weapon = ""
 	var packed := load("res://scenes/Main.tscn") as PackedScene

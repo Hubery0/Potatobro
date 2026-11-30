@@ -8,6 +8,7 @@ var _t: float = 0.0
 
 func _ready() -> void:
 	Profile.manual_aim = false
+	Profile.game_mode = 0
 	var player := load("res://scenes/Player.tscn").instantiate() as Node2D
 	add_child(player)
 	player.global_position = Vector2(800.0, 620.0)

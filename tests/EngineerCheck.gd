@@ -11,6 +11,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	Profile.save_path = OS.get_environment("TEMP").path_join("engineer_test.cfg")
 	Profile.manual_aim = false
+	Profile.game_mode = 0
 	Profile.selected_character = 5
 	Profile.selected_weapon = ""
 	_check(Characters.count() == 6, "角色数量为 6")

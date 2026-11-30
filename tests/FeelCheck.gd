@@ -9,6 +9,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	Profile.save_path = OS.get_environment("TEMP").path_join("feel_test.cfg")
 	Profile.manual_aim = false
+	Profile.game_mode = 0
 	Profile.selected_character = 0
 	Profile.selected_weapon = ""
 	var main: Node2D = (load("res://scenes/Main.tscn") as PackedScene).instantiate() as Node2D

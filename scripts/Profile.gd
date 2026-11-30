@@ -31,6 +31,8 @@ var selected_character: int = 0
 var selected_difficulty: int = 1
 var selected_weapon: String = ""
 var last_map: int = 0
+## 0 = 闯关模式（完整玩法），1 = 疯狂模式（全武器满级、只升属性、每 5 波 BOSS）。
+var game_mode: int = 0
 
 # ---- 设置 ----
 var music_volume: float = 0.7
@@ -86,6 +88,7 @@ func load_profile() -> void:
 	selected_difficulty = int(cfg.get_value("run", "selected_difficulty", 1))
 	selected_weapon = String(cfg.get_value("run", "selected_weapon", ""))
 	last_map = int(cfg.get_value("run", "last_map", 0))
+	game_mode = clampi(int(cfg.get_value("run", "game_mode", 0)), 0, 1)
 	music_volume = clampf(float(cfg.get_value("settings", "music_volume", 0.7)), 0.0, 1.0)
 	sfx_volume = clampf(float(cfg.get_value("settings", "sfx_volume", 0.8)), 0.0, 1.0)
 	fullscreen = bool(cfg.get_value("settings", "fullscreen", false))
@@ -104,6 +107,7 @@ func save_profile() -> bool:
 	cfg.set_value("run", "selected_difficulty", selected_difficulty)
 	cfg.set_value("run", "selected_weapon", selected_weapon)
 	cfg.set_value("run", "last_map", last_map)
+	cfg.set_value("run", "game_mode", game_mode)
 	cfg.set_value("settings", "music_volume", music_volume)
 	cfg.set_value("settings", "sfx_volume", sfx_volume)
 	cfg.set_value("settings", "fullscreen", fullscreen)

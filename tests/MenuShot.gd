@@ -16,6 +16,7 @@ var _backup: Dictionary = {}
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	Profile.manual_aim = false
+	Profile.game_mode = 0
 	_parse_args()
 
 	await get_tree().process_frame
@@ -27,6 +28,11 @@ func _ready() -> void:
 	menu.set("_sel", 0)
 	await get_tree().process_frame
 	await _shot("menu.png")
+
+	menu.set("mode", "mode")
+	menu.set("_mode_index", 1)
+	await get_tree().create_timer(0.4, true).timeout
+	await _shot("menu_mode.png")
 
 	menu.set("mode", "character")
 	menu.set("_char_index", 1)

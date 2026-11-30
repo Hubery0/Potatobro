@@ -147,6 +147,9 @@ var _material_damage_stacks: int = 0
 var difficulty_def: Dictionary = {}
 var _difficulty: int = 1
 
+# 模式：0 闯关，1 疯狂（全武器满级、只升属性、每 5 波 BOSS）
+var crazy_mode: bool = false
+
 # 本局地图
 var map_index: int = 0
 var _debug_map: int = -1
@@ -173,6 +176,7 @@ func _ready() -> void:
 	_build_walls()
 	_setup_audio()
 	_parse_args()
+	crazy_mode = int(Profile.game_mode) == 1
 	_apply_character()
 	_apply_difficulty()
 	if _debug_rich:
@@ -196,7 +200,7 @@ func _ready() -> void:
 	var chosen_weapon: String = String(Profile.selected_weapon)
 	if chosen_weapon != "" and mgr.WEAPON_SCRIPTS.has(chosen_weapon):
 		start_kind = chosen_weapon
-	mgr.add_weapon(start_kind, int(char_def.tier))
+	mgr.add_weapon(start_kind, 4 if crazy_mode else int(char_def.tier))
 	_start_wave()
 	if _debug_xp > 0:
 		_add_xp(_debug_xp)
@@ -224,9 +228,18 @@ func _apply_character() -> void:
 ## 套用「角色选择」里选的难度：刷怪、伤害、掉落、Boss 血量。
 func _apply_difficulty() -> void:
 	_difficulty = clampi(Profile.selected_difficulty, 0, Difficulties.count() - 1)
-	difficulty_def = Difficulties.get_def(_difficulty)
+	difficulty_def = Difficulties.get_def(_difficulty).duplicate(true)
+	if crazy_mode:
+		# 疯狂模式在所选难度上再抬一档，并给更多废料让玩家能靠升级硬顶
+		difficulty_def["enemy_hp"] = float(difficulty_def.get("enemy_hp", 1.0)) * 1.5
+		difficulty_def["enemy_dmg"] = float(difficulty_def.get("enemy_dmg", 1.0)) * 1.35
+		difficulty_def["enemy_speed"] = float(difficulty_def.get("enemy_speed", 1.0)) * 1.08
+		difficulty_def["spawn_rate"] = float(difficulty_def.get("spawn_rate", 1.0)) * 0.65
+		difficulty_def["reward"] = float(difficulty_def.get("reward", 1.0)) * 1.15
+		difficulty_def["boss_hp"] = float(difficulty_def.get("boss_hp", 1.0)) * 1.15
 	if debug_trace:
-		print("[run] difficulty=", difficulty_def.get("level"), " ", difficulty_def.get("name"))
+		print("[run] difficulty=", difficulty_def.get("level"), " ", difficulty_def.get("name"),
+			" crazy=", crazy_mode)
 
 
 ## 随机挑一张地图铺满 1600×900 的场地，并记住上一局用的那张。
@@ -331,7 +344,7 @@ func _process(delta: float) -> void:
 	if phase != "wave":
 		return
 
-	if wave < BOSS_WAVE:
+	if not _is_boss_wave(wave):
 		wave_left -= delta
 		_spawn_cd -= delta
 		if _spawn_cd <= 0.0:
@@ -395,18 +408,25 @@ func feel_player_hurt() -> void:
 
 # ---------------- 波次 ----------------
 
+## 这一波是不是 BOSS 波：闯关模式只有第 20 波；疯狂模式每 5 波一个。
+func _is_boss_wave(w: int) -> bool:
+	if crazy_mode:
+		return w > 0 and w % 5 == 0
+	return w >= BOSS_WAVE
+
+
 func _start_wave() -> void:
 	phase = "wave"
 	boss = null
 	wave = clampi(wave, 1, MAX_WAVE)
-	wave_total = 75.0 if wave >= BOSS_WAVE else minf(20.0 + float(wave - 1) * 1.5, 40.0)
+	wave_total = 75.0 if _is_boss_wave(wave) else minf(20.0 + float(wave - 1) * 1.5, 40.0)
 	if fast_mode:
 		wave_total = 2.5
 	wave_left = wave_total
 	_spawn_cd = 0.6
 	_spawn_interval = maxf(0.55, 1.7 - float(wave) * 0.05) * float(difficulty_def.get("spawn_rate", 1.0))
 	_clear_field()
-	if wave >= BOSS_WAVE:
+	if _is_boss_wave(wave):
 		_spawn_boss()
 	hud.close_panels()
 	get_tree().paused = false
@@ -418,7 +438,7 @@ func _start_wave() -> void:
 
 ## 算出下一波能刷到的怪，给 HUD 做预览。
 func _update_wave_preview() -> void:
-	if wave >= BOSS_WAVE:
+	if _is_boss_wave(wave):
 		next_wave_info = {}
 		return
 	var next_wave: int = wave + 1
@@ -431,7 +451,7 @@ func _update_wave_preview() -> void:
 		"wave": next_wave,
 		"enemies": pool.slice(0, 4),
 		"more": maxi(pool.size() - 4, 0),
-		"boss": next_wave >= BOSS_WAVE,
+		"boss": _is_boss_wave(next_wave),
 	}
 
 
@@ -708,6 +728,11 @@ func _roll_offers() -> Array:
 
 
 func _make_offer() -> Dictionary:
+	if crazy_mode:
+		# 疯狂模式不再出售武器，只卖属性和回复
+		if _rng.randf() < 0.78:
+			return _make_item_offer()
+		return _make_heal_offer()
 	var roll: float = _rng.randf()
 	if roll < 0.62:
 		return _make_weapon_offer()
@@ -826,7 +851,10 @@ func _on_shop_next() -> void:
 # ---------------- Boss / 结束 ----------------
 
 func _spawn_boss() -> void:
-	_toast("最终 BOSS：废料王")
+	if crazy_mode and wave < MAX_WAVE:
+		_toast("BOSS 波：废料王")
+	else:
+		_toast("最终 BOSS：废料王")
 	var mark: Node2D = SPAWN_MARK.instantiate()
 	mark.position = Vector2(1000.0, 300.0)
 	mark.delay = 1.1
@@ -841,7 +869,11 @@ func _spawn_boss_now(pos: Vector2) -> void:
 	if phase != "wave":
 		return
 	var b: Node2D = BOSS.instantiate()
-	b.max_hp = int(round(float(BOSS_HP) * float(difficulty_def.get("boss_hp", 1.0))))
+	var wave_scale: float = 1.0
+	if crazy_mode and wave < MAX_WAVE:
+		# 5/10/15 波的 BOSS 血量逐级抬高，20 波回到完整血量
+		wave_scale = 0.28 + 0.12 * float(wave / 5 - 1)
+	b.max_hp = int(round(float(BOSS_HP) * float(difficulty_def.get("boss_hp", 1.0)) * wave_scale))
 	b.hp = b.max_hp
 	b.arena_bounds = PLAY_BOUNDS
 	b.player = player
@@ -855,6 +887,13 @@ func _spawn_boss_now(pos: Vector2) -> void:
 
 
 func _on_boss_died() -> void:
+	if crazy_mode and wave < MAX_WAVE:
+		# 疯狂模式的 5/10/15 波 BOSS 只是关底，打完进商店继续
+		boss = null
+		hitstop(0.08, 0.1)
+		shake(6.0, 0.3)
+		_end_wave()
+		return
 	phase = "won"
 	boss = null
 	_clear_enemies()

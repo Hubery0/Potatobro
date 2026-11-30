@@ -1,0 +1,75 @@
+extends Node
+
+## 临时：疯狂模式——模式选择、全武器 T4、不出售武器、每 5 波 BOSS。
+
+const Difficulties := preload("res://scripts/data/Difficulties.gd")
+
+var _ok := true
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	Profile.save_path = OS.get_environment("TEMP").path_join("crazy_test.cfg")
+	Profile.manual_aim = false
+	Profile.game_mode = 1
+	Profile.selected_character = 0
+	Profile.selected_weapon = "can"
+	Profile.selected_difficulty = 1
+
+	# 菜单：开始游戏 → 模式页 → 选疯狂 → 角色页
+	var menu: Control = (load("res://scenes/Menu.tscn") as PackedScene).instantiate() as Control
+	add_child(menu)
+	await get_tree().process_frame
+	menu.call("_press_item", 0)
+	_check(String(menu.get("mode")) == "mode", "开始游戏进入模式选择")
+	menu.set("_mode_index", 1)
+	menu.call("_enter_character_from_mode")
+	_check(int(Profile.game_mode) == 1, "选择疯狂模式")
+	_check(String(menu.get("mode")) == "character", "模式后进入角色选择")
+	menu.free()
+	await get_tree().process_frame
+
+	var main: Node2D = (load("res://scenes/Main.tscn") as PackedScene).instantiate() as Node2D
+	add_child(main)
+	var player: Node2D = main.get("player")
+	var mgr: Node = player.get_node("WeaponManager")
+	var weapons: Array = mgr.get_children()
+	var first: Node = weapons[0] if weapons.size() > 0 else null
+	print("[crazy] start kind=", first.get("kind") if first != null else "?", " tier=", first.get("tier") if first != null else -1)
+	_check(bool(main.get("crazy_mode")), "主场景进入疯狂模式")
+	_check(first != null and int(first.get("tier")) == 4, "开局武器 T4")
+
+	var base_hp: float = float(Difficulties.get_def(Profile.selected_difficulty).get("enemy_hp", 1.0))
+	var hp_mult: float = float(main.get("difficulty_def").get("enemy_hp", 1.0))
+	print("[crazy] enemy hp mult base=", base_hp, " crazy=", hp_mult)
+	_check(hp_mult > base_hp + 0.1, "疯狂模式难度更高")
+
+	for w in [5, 10, 15, 20]:
+		_check(bool(main.call("_is_boss_wave", w)), "第 %d 波是 BOSS 波" % w)
+	for w in [4, 6, 11]:
+		_check(not bool(main.call("_is_boss_wave", w)), "第 %d 波不是 BOSS 波" % w)
+
+	var weapon_offers := 0
+	for i in 40:
+		var offer: Dictionary = main.call("_make_offer")
+		if String(offer.get("type", "")) == "weapon":
+			weapon_offers += 1
+	_check(weapon_offers == 0, "疯狂模式商店不出售武器（%d）" % weapon_offers)
+
+	# 第 5 波 BOSS 打完继续，不直接通关
+	main.set("wave", 5)
+	main.set("phase", "wave")
+	main.call("_spawn_boss_now", Vector2(1000.0, 300.0))
+	var boss: Node2D = main.get("boss")
+	print("[crazy] wave5 boss hp=", boss.get("max_hp") if boss != null else -1)
+	_check(boss != null and int(boss.get("max_hp")) < 4500, "前期 BOSS 血量有缩放")
+	main.call("_on_boss_died")
+	_check(String(main.get("phase")) != "won", "第 5 波 BOSS 打完不结束整局")
+
+	print("[crazy] ", "PASS" if _ok else "FAIL")
+	get_tree().quit(0 if _ok else 1)
+
+
+func _check(condition: bool, what: String) -> void:
+	_ok = _ok and condition
+	print("[crazy] ", "ok   " if condition else "FAIL ", what)

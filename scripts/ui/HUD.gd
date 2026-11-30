@@ -343,14 +343,19 @@ func _draw_status() -> void:
 
 	if mode == "none":
 		_text_center(40.0, "第 %d 波" % int(main.wave), 26, Color(1, 0.92, 0.75))
+		var crazy_boss: bool = bool(main.get("crazy_mode")) and int(main.wave) % 5 == 0
 		if int(main.wave) >= 20:
 			_text_center(68.0, "FINAL BOSS", 17, Color(1, 0.5, 0.35))
+		elif crazy_boss:
+			_text_center(68.0, "BOSS 波", 17, Color(1, 0.5, 0.35))
 		else:
 			_text_center(68.0, _fmt_time(float(main.wave_left)), 17, Color(1, 0.9, 0.8))
 		var diff: Dictionary = main.get("difficulty_def")
 		if diff != null and not diff.is_empty():
-			_text_center(90.0, "难度 %d · %s" % [int(diff.get("level", 1)), String(diff.get("name", ""))],
-				12, Color(1, 0.82, 0.55, 0.85))
+			var crazy: bool = bool(main.get("crazy_mode"))
+			var mode_tag: String = " · 疯狂模式" if crazy else ""
+			_text_center(90.0, "难度 %d · %s%s" % [int(diff.get("level", 1)), String(diff.get("name", "")), mode_tag],
+				12, Color(1, 0.5, 0.4, 0.95) if crazy else Color(1, 0.82, 0.55, 0.85))
 		if int(main.wave) < 20:
 			_draw_wave_preview()
 

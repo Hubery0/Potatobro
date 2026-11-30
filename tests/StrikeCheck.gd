@@ -9,6 +9,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	Profile.save_path = OS.get_environment("TEMP").path_join("strike_test.cfg")
 	Profile.manual_aim = false
+	Profile.game_mode = 0
 	Profile.selected_character = 0
 	Profile.selected_weapon = ""
 	await _case("gauntlet", 60.0, ["GauntletA.png", "GauntletB.png"], "拳套")

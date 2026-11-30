@@ -13,7 +13,11 @@ func _ready() -> void:
 	if menu != null:
 		menu.call("_press_item", 0)
 		await get_tree().create_timer(0.4, true).timeout
-		_expect(String(menu.get("mode")) == "character", "开始游戏打开角色选择")
+		_expect(String(menu.get("mode")) == "mode", "开始游戏先选模式")
+		menu.set("_mode_index", 0)
+		menu.call("_enter_character_from_mode")
+		await get_tree().create_timer(0.4, true).timeout
+		_expect(String(menu.get("mode")) == "character", "选模式后进入角色选择")
 		menu.call("_set_difficulty", 2)
 		menu.call("_enter_weapon")
 		await get_tree().create_timer(0.3, true).timeout

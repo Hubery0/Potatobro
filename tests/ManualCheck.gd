@@ -15,6 +15,7 @@ func _ready() -> void:
 	Profile.manual_aim = true
 	Profile.save_profile()
 	Profile.manual_aim = false
+	Profile.game_mode = 0
 	Profile.load_profile()
 	_check(Profile.manual_aim, "手动模式写入/读回存档")
 
