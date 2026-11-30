@@ -1,6 +1,13 @@
 extends "res://scripts/weapons/Weapon.gd"
 
 ## 格斗拳套：贴脸快速连拳，范围短、出手快，附带击退。
+## 攻击时用左右两只手套的本地素材交替出拳。
+
+const STRIKE := preload("res://scenes/MeleeStrike.tscn")
+const TEX_A := preload("res://assets/game/sprites/Fx/GauntletA.png")
+const TEX_B := preload("res://assets/game/sprites/Fx/GauntletB.png")
+
+var _hand: int = 0
 
 
 func _init() -> void:
@@ -28,16 +35,17 @@ func _attack() -> void:
 		if node.has_method("apply_knockback"):
 			node.apply_knockback(aim * 70.0)
 
-	var fx: Node2D = FX.instantiate()
-	fx.mode = "arc"
-	fx.radius = reach
-	fx.spread = half * 2.0
-	fx.color = Color(1.0, 0.9, 0.72, 0.85)
-	fx.line_width = 5.0
-	fx.duration = 0.1
-	fx.rotation = aim.angle()
-	_world().add_child(fx)
-	fx.global_position = origin
+	_hand = 1 - _hand
+	var strike: Node2D = STRIKE.instantiate()
+	strike.texture = TEX_A if _hand == 0 else TEX_B
+	strike.direction = aim
+	strike.start_offset = 16.0
+	strike.distance = 40.0
+	strike.lateral = -9.0 if _hand == 0 else 9.0
+	strike.art_scale = 0.34
+	strike.duration = 0.15
+	_world().add_child(strike)
+	strike.global_position = origin
 
 
 func _draw_icon(s: float) -> void:

@@ -1,6 +1,13 @@
 extends "res://scripts/weapons/Weapon.gd"
 
 ## 双持匕首：极快的短刺，范围窄，暴击率额外 +12%，一次两下。
+## 攻击时用左右两把匕首的本地素材交替刺出。
+
+const STRIKE := preload("res://scenes/MeleeStrike.tscn")
+const TEX_A := preload("res://assets/game/sprites/Fx/DaggerA.png")
+const TEX_B := preload("res://assets/game/sprites/Fx/DaggerB.png")
+
+var _hand: int = 0
 
 
 func _init() -> void:
@@ -29,16 +36,17 @@ func _attack() -> void:
 			var crit: bool = randf() < (_stat("crit_chance") + 0.12)
 			node.take_damage(damage_value(crit), crit)
 
-	var fx: Node2D = FX.instantiate()
-	fx.mode = "arc"
-	fx.radius = reach
-	fx.spread = 34.0
-	fx.color = Color(0.92, 0.96, 1.0, 0.8)
-	fx.line_width = 3.0
-	fx.duration = 0.08
-	fx.rotation = aim.angle()
-	_world().add_child(fx)
-	fx.global_position = origin
+	_hand = 1 - _hand
+	var strike: Node2D = STRIKE.instantiate()
+	strike.texture = TEX_A if _hand == 0 else TEX_B
+	strike.direction = aim
+	strike.start_offset = 16.0
+	strike.distance = 50.0
+	strike.lateral = -8.0 if _hand == 0 else 8.0
+	strike.art_scale = 0.5
+	strike.duration = 0.13
+	_world().add_child(strike)
+	strike.global_position = origin
 
 
 func _draw_icon(s: float) -> void:
