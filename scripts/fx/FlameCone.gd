@@ -22,9 +22,9 @@ func _ready() -> void:
 	_sprite.centered = false
 	# 火焰锥的细尖在贴图左侧，把旋转轴放在喷口处
 	_sprite.offset = Vector2(0.0, -TEX.get_height() * 0.5)
-	# 拉长压扁，看起来像一道喷出去的火焰而不是一团
+	# 火焰长度和攻击距离一致：碰到火苗的怪都能吃到伤害
 	_base_scale = Vector2(
-		(radius * 1.35) / float(TEX.get_width()),
+		radius / float(TEX.get_width()),
 		(radius * 0.55) / float(TEX.get_height())
 	)
 	_sprite.scale = _base_scale
