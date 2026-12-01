@@ -127,6 +127,17 @@
 `← →` 或 `1–9 / 0 / -` 选武器（其余武器用方向键或鼠标点），`Enter` / 「开始游戏」进入游戏，
 `Esc` 回角色页；闯关模式的开局武器会存进存档、下次默认选中；**疯狂模式每次新开一局都从 0/6 重新自选**。
 
+### 射程与可视化
+
+射程属性（升级/道具）变大时，下面的效果会一起放大，命中范围与看到的范围一致：
+
+- 法杖：法阵贴图（新绿色魔法阵，`assets/game/sprites/Fx/WandAura.png`）按 `_radius()` 缩放；
+- 钉锤：环绕半径；
+- 格斗拳套 / 双持匕首：出拳、刺击的前冲距离；
+- 磁力枪引力场、毒液瓶毒池、哨戒炮索敌半径。
+
+![法杖法阵与射程放大](docs/wand_aura.png)
+
 ## 手动模式
 
 `设置` 里的 **操作模式** 可以在「自动 / 手动」之间切换，选择会存进存档：
@@ -477,6 +488,12 @@ godot --headless --path . res://tests/PauseModeCheck.tscn
 godot --headless --path . res://tests/CrazyCheck.tscn
 ```
 
+射程可视化冒烟（法阵/环绕/出拳/引力场/毒池/炮台）：
+
+```bash
+godot --headless --path . res://tests/RangeVisualCheck.tscn
+```
+
 暂停菜单截图（输出 `docs/pause.png`）：
 
 ```bash
@@ -511,6 +528,12 @@ godot --path . res://tests/GroundFxShot.tscn
 
 ```bash
 godot --path . res://tests/SentryShot.tscn
+```
+
+法杖法阵截图（输出 `docs/wand_aura.png`，新法阵 + 射程放大）：
+
+```bash
+godot --path . res://tests/WandAuraShot.tscn
 ```
 
 疯狂模式第 5 波 BOSS 截图（输出 `docs/crazy.png`）：

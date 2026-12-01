@@ -41,7 +41,7 @@ func _attack() -> void:
 	strike.texture = TEX_A if _hand == 0 else TEX_B
 	strike.direction = aim
 	strike.start_offset = 16.0
-	strike.distance = 50.0
+	strike.distance = 50.0 * range_mult()
 	strike.lateral = -8.0 if _hand == 0 else 8.0
 	strike.art_scale = 0.5
 	strike.duration = 0.13

@@ -43,7 +43,7 @@ func _attack() -> void:
 	s.burst_count = 3 + tier
 	s.burst_interval = 0.09
 	s.fire_interval = maxf(0.85, 1.75 - 0.16 * float(tier))
-	s.range = 230.0 + 12.0 * float(tier)
+	s.range = (230.0 + 12.0 * float(tier)) * range_mult()
 	_world().add_child(s)
 	var pos: Vector2
 	if manual() and manager != null:

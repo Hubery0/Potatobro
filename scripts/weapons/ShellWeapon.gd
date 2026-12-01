@@ -58,14 +58,15 @@ func _physics_process(delta: float) -> void:
 func _shell_positions() -> Array[Vector2]:
 	var out: Array[Vector2] = []
 	var c: Vector2 = player.global_position
+	var mult: float = range_mult()
 	if tier >= 3:
-		out.append(c + Vector2.RIGHT.rotated(_angle) * 56.0)
-		out.append(c + Vector2.RIGHT.rotated(_angle + PI) * 56.0)
-		out.append(c + Vector2.RIGHT.rotated(_angle + PI * 0.5) * 78.0)
-		out.append(c + Vector2.RIGHT.rotated(_angle + PI * 1.5) * 78.0)
+		out.append(c + Vector2.RIGHT.rotated(_angle) * 56.0 * mult)
+		out.append(c + Vector2.RIGHT.rotated(_angle + PI) * 56.0 * mult)
+		out.append(c + Vector2.RIGHT.rotated(_angle + PI * 0.5) * 78.0 * mult)
+		out.append(c + Vector2.RIGHT.rotated(_angle + PI * 1.5) * 78.0 * mult)
 	else:
-		out.append(c + Vector2.RIGHT.rotated(_angle) * 56.0)
-		out.append(c + Vector2.RIGHT.rotated(_angle + PI) * 56.0)
+		out.append(c + Vector2.RIGHT.rotated(_angle) * 56.0 * mult)
+		out.append(c + Vector2.RIGHT.rotated(_angle + PI) * 56.0 * mult)
 	return out
 
 

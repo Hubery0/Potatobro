@@ -17,7 +17,7 @@ func _attack() -> void:
 		"radius": 10.0,
 		"lifetime": 0.9,
 		"spin": 8.0,
-		"pool_radius": 60.0 + 4.0 * float(tier),
+		"pool_radius": (60.0 + 4.0 * float(tier)) * range_mult(),
 		"pool_damage": 2 + tier,
 		"pool_duration": 3.0,
 		"crit": hit.crit,

@@ -18,7 +18,7 @@ func _attack() -> void:
 	orb.speed = 520.0
 	orb.travel_time = 0.28
 	orb.field_time = 1.2 + 0.1 * float(tier)
-	orb.radius = 95.0 + 8.0 * float(tier)
+	orb.radius = (95.0 + 8.0 * float(tier)) * range_mult()
 	orb.pull = 150.0 + 12.0 * float(tier)
 	orb.tick_damage = damage_value(false)
 	orb.bounds = player.arena_bounds
