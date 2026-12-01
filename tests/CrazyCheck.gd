@@ -28,11 +28,19 @@ func _ready() -> void:
 	_check(String(menu.get("mode")) == "character", "模式后进入角色选择")
 	menu.call("_enter_weapon")
 	menu.set("_crazy_picks", [])
-	for i in 6:
-		menu.call("_toggle_crazy_weapon", i)
+	for i in 3:
+		menu.call("_add_crazy_weapon", 0)   # 手枪 x3
+	for i in 3:
+		menu.call("_add_crazy_weapon", 2)   # 战斧 x3
 	var picks: Array = menu.get("_crazy_picks")
 	print("[crazy] self picks=", picks)
 	_check(picks.size() == 6, "武器页自选 6 把")
+	_check(picks.count("can") == 3 and picks.count("bone") == 3, "允许选重复武器")
+	menu.call("_remove_crazy_weapon", 0)
+	_check(int(menu.get("_crazy_picks").size()) == 5, "右键减掉一把")
+	menu.call("_add_crazy_weapon", 0)
+	picks = menu.get("_crazy_picks")
+	_check(picks.size() == 6, "再补回一把")
 	Profile.crazy_weapons = picks.duplicate()
 	menu.free()
 	await get_tree().process_frame
@@ -41,6 +49,7 @@ func _ready() -> void:
 	Profile.crazy_weapons = []
 	Profile.load_profile()
 	_check(Profile.crazy_weapons.size() == 6, "6 把自选写入/读回存档")
+	_check(Profile.crazy_weapons.count("can") == 3, "存档保留重复武器")
 
 	var main: Node2D = (load("res://scenes/Main.tscn") as PackedScene).instantiate() as Node2D
 	add_child(main)
@@ -57,13 +66,20 @@ func _ready() -> void:
 	for w in weapons:
 		if int(w.get("tier")) != 4:
 			all_t4 = false
-		kinds[String(w.get("kind"))] = true
+		var wkind := String(w.get("kind"))
+		kinds[wkind] = int(kinds.get(wkind, 0)) + 1
 	_check(all_t4, "6 把武器全部 T4")
-	_check(kinds.size() == 6, "6 把武器不重复")
-	var expected: Dictionary = {}
-	for k in Profile.crazy_weapons:
-		expected[String(k)] = true
-	_check(kinds.size() == expected.size() and kinds == expected, "6 把就是自选的那 6 把")
+	_check(int(kinds.get("can", 0)) == 3 and int(kinds.get("bone", 0)) == 3, "主场景拿到 3 手枪 + 3 战斧")
+	_check(kinds.size() == 2, "6 把就是自选的两种武器")
+
+	var bonds: Array = main.get("bonds")
+	print("[crazy] bonds=", bonds)
+	_check(bonds.size() == 2, "3+3 激活 2 个羁绊")
+	var aspd: float = float(player.get("bonus_attack_speed"))
+	var dmg: float = float(player.get("bonus_damage"))
+	print("[crazy] player aspd=", aspd, " dmg=", dmg)
+	_check(aspd > 0.0, "火力压制给攻速")
+	_check(dmg > 0.05, "重击给伤害")
 
 	var base_hp: float = float(Difficulties.get_def(Profile.selected_difficulty).get("enemy_hp", 1.0))
 	var hp_mult: float = float(main.get("difficulty_def").get("enemy_hp", 1.0))

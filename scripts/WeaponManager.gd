@@ -135,8 +135,9 @@ func _ready() -> void:
 	_aim_point = Node2D.new()
 	_aim_point.name = "ManualAimPoint"
 	if is_instance_valid(player):
-		player.add_child(_aim_point)
-		_aim_point.global_position = player.global_position + Vector2.RIGHT * 120.0
+		# 延迟挂到玩家下面：Main 的 _ready 期间直接 add_child 会撞上“父节点正在装配”
+		player.add_child.call_deferred(_aim_point)
+		_aim_point.position = Vector2.RIGHT * 120.0
 	_last_manual = manual()
 	_refresh_target()
 	_rearrange()

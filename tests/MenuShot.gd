@@ -47,7 +47,7 @@ func _ready() -> void:
 	Profile.game_mode = 1
 	menu.set("mode", "weapon")
 	menu.set("_weapon_index", 0)
-	menu.set("_crazy_picks", ["can", "bottle", "bone", "fork", "net", "battery"])
+	menu.set("_crazy_picks", ["can", "can", "can", "bone", "bone", "bone"])
 	await get_tree().create_timer(0.4, true).timeout
 	await _shot("menu_weapon_crazy.png")
 	Profile.game_mode = 0

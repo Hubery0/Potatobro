@@ -13,6 +13,7 @@ extends Control
 ## - 想用自己的背景图：把干净 PNG 放到 MENU_BG 路径，会自动铺满并压暗。
 
 const Characters := preload("res://scripts/data/Characters.gd")
+const Bonds := preload("res://scripts/data/Bonds.gd")
 const Difficulties := preload("res://scripts/data/Difficulties.gd")
 const WeaponManagerScript := preload("res://scripts/WeaponManager.gd")
 const WeaponScript := preload("res://scripts/weapons/Weapon.gd")
@@ -517,6 +518,11 @@ func _gui_input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_RIGHT:
+			if mb.pressed and mode == "weapon" and Profile.game_mode == 1:
+				_on_right_press(mb.position)
+				accept_event()
+			return
 		if mb.button_index != MOUSE_BUTTON_LEFT:
 			return
 		if mb.pressed:
@@ -556,19 +562,19 @@ func _unhandled_input(event: InputEvent) -> void:
 				_set_difficulty(index)
 			elif mode == "weapon" and index < WEAPON_ORDER.size():
 				if Profile.game_mode == 1:
-					_toggle_crazy_weapon(index)
+					_add_crazy_weapon(index)
 				else:
 					_set_weapon(index)
 		KEY_0:
 			if mode == "weapon":
 				if Profile.game_mode == 1:
-					_toggle_crazy_weapon(9)
+					_add_crazy_weapon(9)
 				else:
 					_set_weapon(9)
 		KEY_MINUS:
 			if mode == "weapon":
 				if Profile.game_mode == 1:
-					_toggle_crazy_weapon(10)
+					_add_crazy_weapon(10)
 				else:
 					_set_weapon(10)
 		KEY_F11:
@@ -650,20 +656,28 @@ func _enter_weapon() -> void:
 	if Profile.game_mode == 1 and _crazy_picks.is_empty():
 		for kind in Profile.crazy_weapons:
 			var k := String(kind)
-			if WEAPON_ORDER.has(k) and not _crazy_picks.has(k) and _crazy_picks.size() < 6:
+			if WEAPON_ORDER.has(k) and _crazy_picks.size() < 6:
 				_crazy_picks.append(k)
 		if not _crazy_picks.is_empty():
 			_weapon_index = maxi(WEAPON_ORDER.find(String(_crazy_picks[0])), 0)
 
 
-## 疯狂模式：点击武器格加入/移出自选的 6 把。
-func _toggle_crazy_weapon(index: int) -> void:
+## 疯狂模式：左键加一把（可重复），右键减一把，最多 6 把。
+func _add_crazy_weapon(index: int) -> void:
+	index = clampi(index, 0, WEAPON_ORDER.size() - 1)
+	if _crazy_picks.size() >= 6:
+		return
+	_crazy_picks.append(String(WEAPON_ORDER[index]))
+	_weapon_index = index
+	_click()
+
+
+func _remove_crazy_weapon(index: int) -> void:
 	index = clampi(index, 0, WEAPON_ORDER.size() - 1)
 	var kind := String(WEAPON_ORDER[index])
-	if _crazy_picks.has(kind):
-		_crazy_picks.erase(kind)
-	elif _crazy_picks.size() < 6:
-		_crazy_picks.append(kind)
+	var at: int = _crazy_picks.find(kind)
+	if at >= 0:
+		_crazy_picks.remove_at(at)
 	_weapon_index = index
 	_click()
 
@@ -766,7 +780,7 @@ func _on_press(pos: Vector2) -> void:
 			if Profile.game_mode == 1:
 				for i in _weapon_tiles.size():
 					if _weapon_tiles[i].has_point(pos):
-						_toggle_crazy_weapon(i)
+						_add_crazy_weapon(i)
 						return
 			else:
 				for i in _weapon_tiles.size():
@@ -808,6 +822,15 @@ func _on_press(pos: Vector2) -> void:
 		"credits":
 			if _credits_back.has_point(pos):
 				_close_panel()
+
+
+func _on_right_press(pos: Vector2) -> void:
+	if mode != "weapon" or Profile.game_mode != 1:
+		return
+	for i in _weapon_tiles.size():
+		if _weapon_tiles[i].has_point(pos):
+			_remove_crazy_weapon(i)
+			return
 
 
 func _slider_zone(track: Rect2) -> Rect2:
@@ -1018,8 +1041,8 @@ func _draw_mode() -> void:
 		{
 			"name": "疯狂模式",
 			"tag": "挑战",
-			"desc": "6 把武器满级开局，只能靠升级堆属性。",
-			"lines": ["武器页自选 6 把 T4", "不再获得武器，只升级属性", "敌人更强 · 移速随波数加快 · 每 5 波 BOSS"],
+			"desc": "自选 6 把满级武器，同种武器可叠羁绊。",
+			"lines": ["武器页自选 6 把 T4（可重复）", "同种 ≥2 把激活羁绊", "不再获得武器，只升级属性", "移速随波数加快 · 每 5 波 BOSS"],
 			"color": C_RED,
 		},
 	]
@@ -1167,14 +1190,26 @@ func _draw_weapon() -> void:
 	_text(Vector2(tx, 348.0), "特性  %s" % String(info.get("desc", "")), 14, Color(1, 1, 1, 0.6))
 	var crazy := Profile.game_mode == 1
 	if crazy:
-		_text(Vector2(tx, 374.0), "疯狂模式：自选 6 把 T4 武器（%d/6），本局不再获得" % _crazy_picks.size(),
+		_text(Vector2(tx, 366.0), "疯狂模式：自选 6 把 T4（%d/6）· 左键加 / 右键减" % _crazy_picks.size(),
 			12, C_RED)
+		var parts: Array = []
+		for b in Bonds.active(_crazy_picks):
+			parts.append(String(b.get("label", "")))
+		var bond_text := "同种武器 2 把以上激活羁绊"
+		if not parts.is_empty():
+			bond_text = " / ".join(parts)
+		_text(Vector2(tx, 388.0), "羁绊：" + bond_text, 12, Color(1.0, 0.85, 0.5, 0.95))
 
 	for i in _weapon_tiles.size():
 		var r: Rect2 = _weapon_tiles[i]
 		var tile_kind := String(WEAPON_ORDER[i])
 		var focused := i == _weapon_index
-		var picked := crazy and _crazy_picks.has(tile_kind)
+		var count: int = 0
+		if crazy:
+			for k in _crazy_picks:
+				if String(k) == tile_kind:
+					count += 1
+		var picked := crazy and count > 0
 		var style: StyleBoxFlat
 		if crazy:
 			style = _tile_sel_style if picked else _diff_style
@@ -1194,9 +1229,8 @@ func _draw_weapon() -> void:
 			String(_weapon_data[tile_kind].name), 9,
 			C_ACCENT if (picked if crazy else focused) else Color(1, 1, 1, 0.55))
 		if picked:
-			var n: int = _crazy_picks.find(tile_kind) + 1
 			draw_circle(r.position + Vector2(r.size.x - 12.0, 12.0), 9.0, C_ACCENT)
-			_text(Vector2(r.position.x + r.size.x - 21.0, r.position.y + 17.0), str(n), 11,
+			_text(Vector2(r.position.x + r.size.x - 21.0, r.position.y + 17.0), "×%d" % count, 10,
 				Color(0.14, 0.11, 0.08), HORIZONTAL_ALIGNMENT_CENTER, 18.0, 1)
 
 	var full := (not crazy) or _crazy_picks.size() == 6

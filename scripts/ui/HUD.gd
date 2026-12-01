@@ -394,6 +394,14 @@ func _draw_status() -> void:
 				draw_texture_rect(tex, Rect2(r.position + Vector2(8.0, 5.0), Vector2(28.0, 28.0)), false)
 			_text(Vector2(r.position.x + 5.0, r.end.y - 4.0), "T%d" % int(w.get("tier")), 10, Color(1, 0.9, 0.6))
 
+	var bonds: Array = main.get("bonds")
+	if bonds != null and not bonds.is_empty():
+		var by := 574.0
+		for b in bonds.slice(0, 3):
+			_text(Vector2(24.0, by), "羁绊 %s %d · %s" % [String(b.get("name", "")), int(b.get("count", 0)),
+				String(b.get("text", ""))], 11, Color(0.72, 0.9, 1.0, 0.9))
+			by -= 14.0
+
 
 ## 下一波预览：能刷到的怪 + 数量，Boss 波提前预警。
 func _draw_wave_preview() -> void:

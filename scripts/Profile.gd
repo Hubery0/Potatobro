@@ -96,7 +96,7 @@ func load_profile() -> void:
 	if raw_weapons is Array:
 		for kind in raw_weapons:
 			var k := String(kind)
-			if k != "" and not crazy_weapons.has(k) and crazy_weapons.size() < 6:
+			if k != "" and crazy_weapons.size() < 6:
 				crazy_weapons.append(k)
 	music_volume = clampf(float(cfg.get_value("settings", "music_volume", 0.7)), 0.0, 1.0)
 	sfx_volume = clampf(float(cfg.get_value("settings", "sfx_volume", 0.8)), 0.0, 1.0)

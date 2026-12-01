@@ -42,6 +42,7 @@ const DECOR_MIN := 8
 const DECOR_MAX := 12
 
 const Characters := preload("res://scripts/data/Characters.gd")
+const Bonds := preload("res://scripts/data/Bonds.gd")
 const Difficulties := preload("res://scripts/data/Difficulties.gd")
 
 ## 刷怪表：tex 是贴图路径；hp / speed / dmg 是相对基础值的倍率；
@@ -147,8 +148,10 @@ var _material_damage_stacks: int = 0
 var difficulty_def: Dictionary = {}
 var _difficulty: int = 1
 
-# 模式：0 闯关，1 疯狂（全武器满级、只升属性、每 5 波 BOSS）
+# 模式：0 闯关，1 疯狂（自选 6 把满级武器、同种羁绊、每 5 波 BOSS）
 var crazy_mode: bool = false
+## 疯狂模式激活的羁绊（HUD 显示）。
+var bonds: Array = []
 
 # 本局地图
 var map_index: int = 0
@@ -201,11 +204,11 @@ func _ready() -> void:
 	if chosen_weapon != "" and mgr.WEAPON_SCRIPTS.has(chosen_weapon):
 		start_kind = chosen_weapon
 	if crazy_mode:
-		# 疯狂模式：玩家自选的 6 把，全部 T4
+		# 疯狂模式：玩家自选的 6 把（可重复），全部 T4
 		var picks: Array = []
 		for k in Profile.crazy_weapons:
 			var kind := String(k)
-			if mgr.WEAPON_SCRIPTS.has(kind) and not picks.has(kind) and picks.size() < 6:
+			if mgr.WEAPON_SCRIPTS.has(kind) and picks.size() < 6:
 				picks.append(kind)
 		if picks.size() < 6:
 			# 旧存档/直接调试：用所选武器 + 随机补满，保证 6 把
@@ -221,6 +224,10 @@ func _ready() -> void:
 					picks.append(kind)
 		for k in picks.slice(0, 6):
 			mgr.add_weapon(String(k), 4)
+		# 同种武器 2 把以上激活羁绊，属性直接加到玩家身上
+		bonds = Bonds.active(picks)
+		for b in bonds:
+			player.apply_stat(String(b.get("stat", "damage")), float(b.get("value", 0.0)))
 	else:
 		mgr.add_weapon(start_kind, int(char_def.tier))
 	_start_wave()
