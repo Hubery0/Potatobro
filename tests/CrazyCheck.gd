@@ -20,7 +20,12 @@ func _ready() -> void:
 	var menu: Control = (load("res://scenes/Menu.tscn") as PackedScene).instantiate() as Control
 	add_child(menu)
 	await get_tree().process_frame
+	# 模拟上一局留下的自选，开新局必须清空
+	Profile.crazy_weapons = ["can", "bone"]
+	menu.set("_crazy_picks", ["can", "bone"])
 	menu.call("_press_item", 0)
+	_check((menu.get("_crazy_picks") as Array).is_empty(), "新一局重置武器自选")
+	_check(Profile.crazy_weapons.is_empty(), "旧自选数据已清空")
 	_check(String(menu.get("mode")) == "mode", "开始游戏进入模式选择")
 	menu.set("_mode_index", 1)
 	menu.call("_enter_character_from_mode")

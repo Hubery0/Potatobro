@@ -635,6 +635,9 @@ func _press_item(index: int) -> void:
 ## 主菜单「开始游戏」：先选模式，再选角色/武器。
 func _enter_mode() -> void:
 	_click()
+	# 每次从主菜单开新一局都重置疯狂自选，不带上一局的 6 把
+	_crazy_picks.clear()
+	Profile.crazy_weapons.clear()
 	mode = "mode"
 	_mode_index = clampi(int(Profile.game_mode), 0, 1)
 
@@ -653,13 +656,6 @@ func _enter_weapon() -> void:
 	_click()
 	mode = "weapon"
 	_weapon_index = _default_weapon_index()
-	if Profile.game_mode == 1 and _crazy_picks.is_empty():
-		for kind in Profile.crazy_weapons:
-			var k := String(kind)
-			if WEAPON_ORDER.has(k) and _crazy_picks.size() < 6:
-				_crazy_picks.append(k)
-		if not _crazy_picks.is_empty():
-			_weapon_index = maxi(WEAPON_ORDER.find(String(_crazy_picks[0])), 0)
 
 
 ## 疯狂模式：左键加一把（可重复），右键减一把，最多 6 把。
